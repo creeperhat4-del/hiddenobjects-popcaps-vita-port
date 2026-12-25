@@ -1,0 +1,18 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Around the World|Earn every other trophy.|gold:matchone_medal_1|
+1|B|Packed and Ready|Complete your first mission.|map_miniicon_hawaii|mission>2
+2|B|Frequent Flyer|Complete 5 missions.|map_miniicon_liberty|mission>6
+3|B|Mind the Time Zone|Complete 10 missions.|matchone_clock_1|mission>11
+4|S|Off the Beaten Track|Complete 18 missions.|map_miniicon_train|mission>19
+5|S|Set in Stone|Complete all 25 missions and reach the final puzzle.|finale_gold01|isfinalpuzzle=true
+6|G|Hardest Rock on Earth|Find the World Diamond.|matchone_diamond_1|gamesplayed>1
+7|B|A Little Sparkle|Find a hidden Gem.|finale_gem01_up|gems>1
+8|B|Rock Collection|Find 10 hidden Gems.|matchone_moneybag_1|gems>10
+9|S|Crown Jeweller|Find 25 hidden Gems.|map_miniicon_london|gems>25
+10|G|Truly Outrageous|Find all 50 hidden Gems.|instr_03|gems>50
+11|B|Message in a Bottle|Reach the rank of Voyager.|matchone_anchor_1|rank>4
+12|B|Know the Way|Reach the rank of Pathfinder.|map_miniicon_igloo|rank>7
+13|S|Eureka!|Reach the rank of Discoverer.|map_miniicon_greece|rank>11
+14|G|World Class|Reach the highest rank, Sr. Adventurer.|map_miniicon_tajmahal|rank>14
+15|S|Lost Luggage|Clear Unlimited Seek & Find.|matchone_puzzle_1|isunlimitedsaffinish=true
+16|S|Something Is Different Here|Clear Unlimited Spot the Differences.|matchone_dice_1|isunlimitedstdfinish=true

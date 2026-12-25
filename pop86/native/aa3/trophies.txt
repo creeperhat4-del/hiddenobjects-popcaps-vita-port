@@ -1,0 +1,18 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Secret of the Caribbean|Earn every other trophy.|gold:match3_chest_01|
+1|B|All Aboard|Complete your first mission.|map_miniicon_fishingboat|mission>2
+2|B|Island Hopper|Complete 5 missions.|map_miniicon_planecrash|mission>6
+3|B|Batten Down the Hatches|Complete 10 missions.|map_miniicon_salvageship|mission>11
+4|S|Land Ho!|Complete 18 missions.|map_miniicon_office|mission>19
+5|S|The Map Is Whole|Reach the final puzzle.|map_miniicon_map|isfinalpuzzle=true
+6|G|Two Billion Reasons|Find the Secret Treasure.|match3_ruby_01|gamesplayed>1
+7|B|Alas, Poor Pirate|Find a hidden Skull.|sc_salvageship_skull2|specialitem1>1
+8|S|Head Count|Find 25 hidden Skulls.|sc_bedroom_skull2|specialitem1>25
+9|G|Skulls and No Bones|Find all 50 hidden Skulls.|match3_flag_01|specialitem1>50
+10|B|Bon Voyage|Reach the rank of Voyager.|map_miniicon_cuba|rank>4
+11|S|Trailblazer|Reach the rank of Pathfinder.|map_miniicon_hideaway|rank>7
+12|G|Seasoned Adventurer|Reach the highest rank, Sr. Adventurer.|map_miniicon_voodoo|rank>14
+13|B|Flotsam and Jetsam|Find 500 objects in Unlimited Seek & Find.|map_miniicon_underwater|pickedobjectsunlimited<1336&pickedobjectsunlimited>1
+14|S|Clean Beach|Clear Unlimited Seek & Find.|map_miniicon_coralreef|isunlimitedsaffinish=true
+15|B|Steady as She Goes|Reach level 12 of the Match 3 bonus game.|match3_wheel_01|bonusgamelevel>12
+16|S|Treasure Trove|Clear the Match 3 bonus game.|match3_coin_01+match3_ruby_01+match3_shell_01|isunlimitedbonusfinish=true

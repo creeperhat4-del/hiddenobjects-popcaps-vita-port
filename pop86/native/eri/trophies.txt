@@ -1,0 +1,18 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Off the Island|Earn every other trophy.|gold:clue_wheel|
+1|B|Washed Ashore|Finish level 1 and collect your first item.|clue_lifejacket|level>2
+2|B|Beachcomber|Finish 5 levels.|clue_rope|level>6
+3|B|Island Explorer|Finish 10 levels.|clue_compass|level>11
+4|S|Almost Seaworthy|Finish 18 levels.|clue_propeller|level>19
+5|S|Some Assembly Required|Finish all 25 levels and reach the final puzzle.|clue_journal|isfinalpuzzle=true
+6|G|Sail into the Sunset|Repair the boat and escape Rosecliff Island.|full:finale_ending|gamesplayed>1
+7|B|Pick a Lock|Find a hidden Lock.|sc_dollhouse_lock1|locks>1
+8|S|Unlocked Potential|Find 25 hidden Locks to reveal the Mystery Bonus Game.|sc_campfire_lock1|locks>25
+9|G|Master Locksmith|Find all 50 hidden Locks.|instrspecialitem|locks>50
+10|B|Message in a Bottle|Score 1,000,000 points.|clue_canteen|score>1000000
+11|S|Signal Fire|Score 3,000,000 points.|clue_flaregun|score>3000000
+12|G|King of the Castaways|Score 6,000,000 points.|clue_cup|score>6000000
+13|B|Never Stop Looking|Find 500 objects in Unlimited Seek & Find.|clue_binocluars|pickedobjectsunlimited<1356&pickedobjectsunlimited>1
+14|S|Not a Stone Unturned|Clear Unlimited Seek & Find.|clue_flashlight|isunlimitedsaffinish=true
+15|B|Third Time Lucky|Reach level 8 of the Match 3 bonus game.|match3_moon_01|bonusgamelevel>8
+16|S|Time Well Spent|Clear the Match 3 bonus game.|match3_book_01+match3_skull_01+match3_watch_01|isunlimitedbonusfinish=true

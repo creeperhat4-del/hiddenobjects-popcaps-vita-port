@@ -1,0 +1,18 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Out of the Valley|Earn every other trophy.|gold:match3_star_01|
+1|B|No Way Back|Finish level 1 and collect your first clue.|match3_sign_01|level>2
+2|B|Small Town Secrets|Finish 5 levels.|clue_02|level>6
+3|B|Off the Beaten Path|Finish 10 levels.|clue_09|level>11
+4|S|Picking Up the Pieces|Finish 18 levels.|clue_19|level>19
+5|S|The Big Picture|Finish all 25 levels and reach the final puzzle.|clue_06+clue_16+clue_27|isfinalpuzzle=true
+6|G|Above the Avalanche|Escape Whisper Valley.|clue_flaregun|gamesplayed>1
+7|B|Click|Find a hidden Key and a hidden Lock.|sc_barn_key|specialitem1picked#1&specialitem2picked#1
+8|S|Halfway Home|Find 13 hidden Keys and 13 hidden Locks.|sc_blacksmith_lock|specialitem1picked#13&specialitem2picked#13
+9|G|A Lock for Every Key|Find all 25 Keys and all 25 Locks.|sc_store_key+sc_school_lock|specialitem1picked#25&specialitem2picked#25
+10|B|For Whom the Bell Tolls|Score 1,000,000 points.|match3_bell_01|score>1000000
+11|S|Valley Legend|Score 3,000,000 points.|match3_sheild_01|score>3000000
+12|G|Whispered Everywhere|Score 6,000,000 points.|sc_townsquare_key|score>6000000
+13|B|Lost and Found|Find 500 objects in Unlimited Seek & Find.|match3_butterfly_01|pickedobjectsunlimited<1291&pickedobjectsunlimited>1
+14|S|Ghost Town|Clear Unlimited Seek & Find.|sc_dock_key|isunlimitedsaffinish=true
+15|B|In the Groove|Reach level 12 of the Match 3 bonus game.|match3_cog_01|bonusgamelevel>12
+16|S|Snowed Under|Clear the Match 3 bonus game.|match3_snowflake_01|isunlimitedbonusfinish=true

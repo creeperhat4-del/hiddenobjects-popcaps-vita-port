@@ -1,0 +1,21 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Hero of Whaler's Cove|Earn every other trophy.|gold:clue_medal|
+1|B|You're Hired!|Solve your first puzzle and collect a clue.|clue_hat|level>2
+2|B|Paper Trail|Collect 5 clues.|fin2_newspaper|level>6
+3|B|Follow the Money|Collect 10 clues.|match3_coin_01|level>11
+4|S|Closing In|Collect 17 clues.|clue_lamp|level>18
+5|S|The Last Clue|Collect all 25 clues and reach the finale.|clue_tornphoto|isfinalpuzzle=true
+6|G|Case Closed|Recover the stolen gold.|fin_object_key|gamesplayed>1
+7|B|Local Knowledge|Complete 10 scenes.|full:mini_lighthouse|totalscenescompleted>10
+8|S|Nothing Escapes You|Complete 50 scenes.|full:mini_townhall|totalscenescompleted>50
+9|B|Key Witness|Find a hidden Key.|sc_register_key|specialitem1picked#1
+10|B|Claws for Concern|Find a hidden Lobster.|sc_lobstershack_lobster|specialitem2picked#1
+11|G|Lock, Stock and Lobster|Find all 25 Keys and all 25 Lobsters.|instr03|specialitem1picked#25&specialitem2picked#25
+12|S|Smile for the Camera|Find all 25 hidden Cameras.|sc_textilemill_camera|hiddenitempicked#25|h
+13|B|Private Eye|Reach the rank of Private Eye.|std_cursor|rank>7
+14|S|Super Sleuth|Reach the rank of Super Sleuth.|match3_star_01|rank>11
+15|G|Master P.I.|Reach the highest rank, Master P.I., with every Key found.|clue_picture|rank>14
+16|B|Sharp Eyes|Find 500 hidden objects.|match3_stamp_01|totalpickeditems>500
+17|S|Eyes Everywhere|Find 1,000 hidden objects.|clue_drum|totalpickeditems>1000
+18|S|Seen It All|Clear Unlimited Seek & Find.|full:mini_cafefront|isunlimitedsaffinish=true
+19|S|Three of a Kind|Clear the Match 3 bonus game.|match3_flag_01+match3_leaf_01+match3_anchor_01|isunlimitedbonusfinish=true

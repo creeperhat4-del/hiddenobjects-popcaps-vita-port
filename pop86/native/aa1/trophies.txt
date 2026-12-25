@@ -1,0 +1,17 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Legend of the Lost Tomb|Earn every other trophy.|gold:puzzle_ankhfull|
+1|B|Wheels Up|Complete your first mission.|full:map_airplaneup|mission>2
+2|B|Shifting Sands|Complete 5 missions.|full:map_excsiteup|mission>6
+3|B|Halfway up the Nile|Complete 10 missions.|full:map_boatdockup|mission>11
+4|S|Deep in the Desert|Complete 15 missions.|full:map_oasisup|mission>16
+5|S|The Map Is Complete|Complete all 20 missions and reach the final puzzle.|full:map_tombup|isfinalpuzzle=true
+6|G|Tomb Raised|Light the sun and the moon and unlock the Lost Tomb.|puzzle_sun|isgamerestarted=true
+7|B|Bug Hunter|Find a Hidden Scarab.|instr03[0,0,.42,.62]|scarabs>1
+8|B|Beetlemania|Find 10 Hidden Scarabs.|full:fact_scarabs|scarabs>10
+9|G|Sunrise, Sunset|Find all 21 Hidden Scarabs.|instr03|scarabs>21
+10|B|Bon Voyager|Reach the rank of Voyager.|full:map_shipwreckup|rank>4
+11|B|Can You Dig It?|Reach the rank of Excavator.|puzzle_torch|rank>6
+12|S|Well Travelled|Reach the rank of Traveler.|full:map_pyramidup|rank>9
+13|S|New Horizons|Reach the rank of Discoverer.|puzzle_moon|rank>11
+14|G|Senior Moment|Reach the highest rank, Sr. Adventurer.|full:mini_goldmask|rank>14
+15|S|No Stone Unturned|Find every item in the Secret Game.|full:map_treasureup|isunlimitedfinish=true

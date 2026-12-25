@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|City by the Bay|Earn every other trophy.|gold:match3_badge_01|
+1|B|First Lead|Finish level 1 and collect your first clue.|clue_02|level>2
+2|B|Uphill Struggle|Finish 5 levels.|clue_09|level>6
+3|B|Over the Bridge|Finish 10 levels.|clue_12|level>11
+4|S|Through the Fog|Finish 18 levels.|clue_18|level>19
+5|S|Pieced Together|Finish all 25 levels and reach the final puzzle.|clue_01+clue_05+clue_10|isfinalpuzzle=true
+6|G|Heart of the City|Recover what was stolen in San Francisco.|full:instr01[.05,.08,.95,.92]|gamesplayed>1
+7|B|Open Sesame|Find a hidden Key.|sc_barbary_key|specialitem1picked#1
+8|B|Give Peace a Chance|Find a hidden Peace Symbol.|sc_junkyard_peace|specialitem2picked#1
+9|G|Summer of Love|Find all 25 Keys and all 25 Peace Symbols.|instr03|specialitem1picked#25&specialitem2picked#25
+10|S|Lights Out on Alcatraz|Find all 25 hidden Flashlights.|sc_houseboat_flashlight|hiddenitempicked#25
+11|B|Undercover|Reach the rank of Private Eye.|sc_goldengate_camera|rank>7
+12|S|Hot on the Trail|Reach the rank of Super Sleuth.|sc_aquarium_magnifyingglass|rank>11
+13|G|Golden Reputation|Reach the highest rank, Master P.I.|sc_carousel_key|rank>14
+14|B|Sea of Things|Find 500 objects in Unlimited Seek & Find.|match3_fish_01|pickedobjectsunlimited<1382&pickedobjectsunlimited>1
+15|S|Nothing Left to Steal|Clear Unlimited Seek & Find.|match3_shell_01|isunlimitedsaffinish=true
+16|B|Folded Up|Reach level 18 of the Match 3 bonus game.|match3_crane_01|bonusgamelevel>18
+17|S|Flower Power|Clear the Match 3 bonus game.|match3_flower_01+match3_grapes_01+match3_ball_01|isunlimitedbonusfinish=true

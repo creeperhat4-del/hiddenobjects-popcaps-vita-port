@@ -1,0 +1,16 @@
+# natives in native/aa1/pin.c (shared): pin gf textures the game reads at +0x4c without LockTexture
+458416 458419 H_pin_addpx
+481286 481289 H_pin_eax
+49b50b 49b50e H_pin_eax
+49fbab 49fbae H_pin_eax
+# the pack loader reads only the front of the pack, which holds its file list (native/mpine/pack.c, native/eri/packlist.c)
+4e5735 4e5738 H_pack_alloc
+4e575b 4e575d H_pack_read
+4e5763 4e5765 H_pack_list_old
+# the walk over the tree of screen objects, twice a picture (native/eri/tree.c)
+454900 func H_tree_update
+4545b0 func H_tree_draw
+# one file out of the pack: one read from the card instead of three (native/eri/packrd_old.c)
+463169 463185 H_pack_rd_z
+4632a7 4632c9 H_pack_rd_ecx
+478ac0 func H_word_dir

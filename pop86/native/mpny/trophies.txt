@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|King of New York|Earn every other trophy.|gold:sc_dresser_trophy|
+1|B|Start Spreading the News|Complete the first level.|full:map_scene_newsstand|level>2
+2|B|Taxi!|Complete 5 levels.|match3_taxi_01|level>6
+3|B|A Slice of the Action|Complete 10 levels.|match3_pizza_01|level>11
+4|S|Rush Hour|Complete 18 levels.|full:map_scene_subway|level>19
+5|S|The City That Never Sleeps|Complete all 25 levels and reach the final puzzle.|full:map_scene_bridge|isfinalpuzzle=true
+6|G|Family Fortune|Open the secret room and find the fortune.|finale3_briefcase|gamesplayed>1
+7|B|One Bite|Find a hidden Apple.|match3_apple_01|apples>1
+8|S|The Big Apple|Find all 25 hidden Apples.|full:instr03|apples>25
+9|B|Doorman|Find a hidden Key.|sc_dresser_key|keys>1
+10|S|Rent Controlled|Find all 25 hidden Keys.|full:map_scene_elevator|keys>25
+11|B|Closer Look|Find a hidden Magnifying Glass.|sc_antique_magnifyingglass|magnifyinglasses>1
+12|S|Through the Looking Glass|Find all 25 hidden Magnifying Glasses.|sc_dresser_magnifyingglass|magnifyinglasses>25
+13|B|On the Beat|Reach the rank of Private Eye.|match3_badge_01|rank>7
+14|S|Off Broadway|Reach the rank of Super Sleuth.|full:map_scene_theatre|rank>11
+15|G|Top of the Skyline|Reach the highest rank, Master P.I.|sc_antique_crown1|rank>14
+16|S|Street Sweeper|Clear Unlimited Seek & Find.|full:map_scene_alley|isunlimitedsaffinish=true
+17|S|Double Take|Clear Unlimited Spot the Differences.|full:map_scene_timesquare|isunlimitedstdfinish=true

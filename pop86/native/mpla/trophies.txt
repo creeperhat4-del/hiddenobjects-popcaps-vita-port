@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|And the Award Goes To...|Earn every other trophy.|gold:sc_patio_trophy|
+1|B|Action!|Finish level 1 and collect your first clue.|instr01|level>2
+2|B|Rising Star|Finish 5 levels.|match3_ticket_01|level>6
+3|B|Leading Role|Finish 10 levels.|match3_star_01|level>11
+4|S|The Plot Thickens|Finish 18 levels.|sc_desk_magnifingglass|level>19
+5|S|Final Cut|Finish all 25 levels and reach the final puzzle.|instr02|isfinalpuzzle=true
+6|G|That's a Wrap|Recover the stolen movie.|full:finale-end_background|gamesplayed>1
+7|B|Backstage Pass|Find a hidden Key.|sc_beachhouse_key|keyspicked#1
+8|B|Reel Evidence|Find a hidden Film Reel.|match3_filmreel_01|filmcanspicked#1
+9|G|Director's Cut|Find all 25 Keys and all 25 Film Reels.|instr03|keyspicked#25&filmcanspicked#25
+10|S|Shiny Things|Find all 25 hidden Badges.|sc_kitchen_badge|badgespicked#25
+11|B|Nobody Suspects a Thing|Reach the rank of Private Eye.|sc_desk_sunglasses|rank>7
+12|S|Written by a Sleuth|Reach the rank of Super Sleuth.|finale-end_letter|rank>11
+13|G|Name in Lights|Reach the highest rank, Master P.I.|sc_car_gramophone|rank>14
+14|B|Extra, Extra|Find 500 objects in Unlimited Seek & Find.|match3_bullhorn_01|pickedobjectsunlimited<1368&pickedobjectsunlimited>1
+15|S|Every Prop in Place|Clear Unlimited Seek & Find.|sc_car_dinosour|isunlimitedsaffinish=true
+16|B|Sequel|Reach level 12 of the Match 3 bonus game.|match3_flower_01|bonusgamelevel>12
+17|S|The Whole Trilogy|Clear the Match 3 bonus game.|match3_bullhorn_01+match3_clapboard_01+match3_star_01|isunlimitedbonusfinish=true

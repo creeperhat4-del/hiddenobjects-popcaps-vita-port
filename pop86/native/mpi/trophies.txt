@@ -1,0 +1,17 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Jackpot!|Earn every other trophy.|gold:sc_townfair_goldmedal|
+1|B|Beginner's Luck|Complete the first level and collect a clue.|full:instr02|level>2
+2|B|Scratching the Surface|Complete 5 levels.|matchgame01_01|level>6
+3|B|Lucky Streak|Complete 10 levels.|ui_instrmatch04|level>11
+4|S|The Odds Are Improving|Complete 15 levels.|ui_instrmatch03|level>16
+5|G|That's the Ticket|Find the missing Lottery Ticket.|full:instr01|isgamereplayed=true
+6|B|Key Evidence|Find a hidden Key.|sc_garagesale_key|keys>1
+7|B|Janitor's Pockets|Find 10 hidden Keys.|sc_divesite_key|keys>10
+8|G|Keys to the City|Find all 20 hidden Keys.|full:instr03|keys>20
+9|B|Crime Doesn't Pay|Reach the rank of Crime Solver.|sc_divesite_badge|rank>3
+10|B|Evidence Bag|Reach the rank of Inspector.|sc_antiquestore_treasurechest|rank>6
+11|B|In the Public Eye|Reach the rank of Private Eye.|sc_aquarium_badge1|rank>8
+12|S|Sleep Is for Suspects|Reach the rank of Super Sleuth.|sc_library_crown|rank>12
+13|G|Certified|Reach the highest rank, Master P.I.|mm_certified|rank>15
+14|B|Cool Million|Score 1,000,000 points in Unlimited Seek & Find.|sc_livingroom_diamond_gem|unlimitedscore>1000000
+15|S|Rollover|Score 5,000,000 points in Unlimited Seek & Find.|sc_livingroom_treasure_box|unlimitedscore>5000000

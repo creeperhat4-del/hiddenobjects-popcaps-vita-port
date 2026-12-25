@@ -1,0 +1,17 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Knight of the Realm|Earn every other trophy.|gold:fin_knight-M_large+fin_knight-S_large|
+1|B|The Quest Begins|Complete your first mission.|map_miniicon_train_up|mission>2
+2|B|Letters from Afar|Complete 5 missions.|map_miniicon_airport_up|mission>6
+3|B|Riddle Me This|Complete 10 missions.|map_miniicon_clock_up|mission>11
+4|S|Bound by Duty|Complete 18 missions.|map_miniicon_castle_up|mission>19
+5|S|X Marks the Tomb|Reach the final puzzle.|fin_jigsaw_completed|isfinalpuzzle=true
+6|G|Riddle Solved|Discover the final resting place of the Two Knights.|full:fin_end02|gamesplayed>1
+7|B|Crown Jewel|Find a hidden Crown.|sc_bankoffice_crown1|specialitem1>1
+8|S|Heavy Is the Head|Find 25 hidden Crowns.|sc_train_crown2|specialitem1>25
+9|G|King of Crowns|Find all 50 hidden Crowns.|sc_armory_crown1+sc_train_crown2+sc_airport_crown02|specialitem1>50
+10|B|Bon Voyage|Reach the rank of Voyager.|map_miniicon_gondola_up|rank>4
+11|S|Trailblazer|Reach the rank of Pathfinder.|click2_compass_01|rank>7
+12|G|Seasoned Adventurer|Reach the highest rank, Sr. Adventurer.|map_miniicon_armory_up|rank>14
+13|B|A Knight's Ransom|Score 1,000,000 points.|click2_coin_01|score>1000000
+14|S|No Stone Unturned|Clear Unlimited Seek & Find.|map_miniicon_vault_up|isunlimitedsaffinish=true
+15|S|It Takes Two|Clear the Click-Two Bonus Game.|click2_gem_01+click2_key_01|isunlimitedbonusfinish=true

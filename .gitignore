@@ -1,0 +1,15 @@
+# Everything the build makes from your copy of the game. Never commit these.
+/work/
+/release/
+# Game files, in case a game folder is copied here by mistake
+*.exe
+*.mo3
+*.dll
+# Python
+__pycache__/
+*.pyc
+*.z
+*.dat
+# The pictures and packs made from the games
+TROPHY.TRP
+*.vpk

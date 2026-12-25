@@ -1,0 +1,17 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Keeper of the Forgotten Dynasty|Earn every other trophy.|gold:map_miniicon_dragon_up|
+1|B|First Steps East|Complete your first mission.|map_miniicon_smallboat_up|mission>2
+2|B|Off the Beaten Path|Complete 5 missions.|map_miniicon_truck_up|mission>6
+3|B|The Long Wall|Complete 10 missions.|map_miniicon_greatwall_up|mission>11
+4|S|Deep in the Middle Kingdom|Complete 18 missions.|map_miniicon_temple_up|mission>19
+5|S|Behind the Secret Door|Reach the final puzzle.|map_miniicon_cell_up|isfinalpuzzle=true
+6|G|Dynasty Found|Uncover the Forgotten Dynasty.|map_miniicon_digsite_up|gamesplayed>1
+7|B|Half the Balance|Find a hidden Symbol piece.|instr03[0,0,.52,1]|specialitem1>1
+8|S|Finding Balance|Find 25 Symbol pieces.|instr03[.48,0,1,1]|specialitem1>25
+9|G|Perfect Harmony|Find all 50 Symbol pieces.|instr03|specialitem1>50
+10|B|Globetrotting|Reach the rank of Voyager.|map_miniicon_hanger_up|rank>4
+11|S|Pathfinder|Reach the rank of Pathfinder.|map_miniicon_scroll_up|rank>7
+12|G|Senior Adventurer|Reach the highest rank, Sr. Adventurer.|match3_mask01|rank>14
+13|B|One in a Million|Score 1,000,000 points.|match3_coin01|score>1000000
+14|S|Around China in 2,200 Objects|Clear Unlimited Seek & Find.|map_miniicon_library_up|isunlimitedsaffinish=true
+15|S|Three Jades in a Row|Clear the Match-3 Bonus Game.|match3_panda01+match3_flower01+match3_vase01|isunlimitedbonusfinish=true

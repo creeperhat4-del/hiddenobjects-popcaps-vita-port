@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|True Blue Traveller|Earn every other trophy.|gold:match3_sun01|
+1|B|G'day!|Complete your first vacation day.|match3_koala01|level>2
+2|B|No Worries|Complete 5 vacation days.|match3_surfboards_01|level>6
+3|S|Halfway to the Outback|Complete 14 vacation days.|bonusaward_ayers|level>15
+4|G|Holiday of a Lifetime|Complete your vacation.|mapicon_journal_up|gamesplayed>1
+5|B|It Came Back|Find a hidden Boomerang.|mapicon_boomerang01|specialitem1>1
+6|S|Many Happy Returns|Find 50 hidden Boomerangs.|instr03|specialitem1>50
+7|B|Just One More Day|Extend your vacation by a day.|bonusaward_plane|daysunlocked>1
+8|S|Extended Leave|Extend your vacation by all 7 days.|bonusaward_underwater|daysunlocked>7
+9|B|Fair Dinkum Million|Score 1,000,000 points.|match3_sign01|score>1000000
+10|S|Gold Rush|Score 5,000,000 points.|bonusaward_opera|score>5000000
+11|S|Seen the Whole Continent|Clear the Seek & Find Bonus.|match3_butterfly01|isunlimitedsaffinish=true
+12|S|Good on Ya, Mate|Clear the Match-3 Bonus.|match3_ball01+match3_flower01+match3_hat01|isunlimitedbonusfinish=true
+13|B|Eagle-Eyed Emu|Complete a Perfect Search.|match3_hat01|totalperfectsearches>1
+14|S|Crocodile Spotter|Complete 15 Perfect Searches.|bonusaward_crocodile|totalperfectsearches>15
+15|S|Walkabout|Complete 50 locations.|mapicon_jounal_up|totalscenescompleted>50
+16|B|Beachcombing|Find 500 objects.|match3_flower01|totalpickeditems>500
+17|S|Outback Collector|Find 1,000 objects.|match3_shark01|totalpickeditems>1000

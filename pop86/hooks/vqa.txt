@@ -1,0 +1,14 @@
+# start end native function. All places found by findhooks.py: the same code as in mpine (hooks/mpine.txt says what each is for)
+4919b6 4919b9 H_pin_eax
+4a920b 4a920e H_pin_eax
+4b188e 4b1891 H_pin_eax
+4da52b 4da52e H_pin_eax
+45c296 45c299 H_hit_px
+505455 505458 H_pack_alloc
+50547b 50547d H_pack_read
+505483 505488 H_pack_list
+4583e0 func H_tree_update
+458090 func H_tree_draw
+467227 467249 H_pack_file
+# word search: a click without a move on a diagonal letter could stop the game (native/aa1/wordcell.c)
+481e10 func H_word_dir

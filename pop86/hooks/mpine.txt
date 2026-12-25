@@ -1,0 +1,17 @@
+# start end native function: natives in native/mpine/pin.c
+# pin gf textures the game reads at +0x4c without LockTexture: both are CreateTextureFrom views on another texture's pixels
+4889c6 4889c9 H_pin_eax
+4a41ab 4a41ae H_pin_eax
+# the hit test: pixels of the object mask under a click (native/mpine/hit.c)
+45ba96 45ba99 H_hit_px
+# the pack loader reads only the front of the pack, which holds its file list (native/mpine/pack.c)
+4f50a5 4f50a8 H_pack_alloc
+4f50cb 4f50cd H_pack_read
+4f50d3 4f50d8 H_pack_list
+# the walk over the tree of screen objects, twice a picture (native/mpine/tree.c)
+457be0 func H_tree_update
+457890 func H_tree_draw
+# one file out of the pack, stored as it is: one read from the card instead of three (native/mpine/packrd.c)
+4669a7 4669c9 H_pack_file
+# word search: a click without a move on a diagonal letter could stop the game (native/aa1/wordcell.c)
+47f960 func H_word_dir

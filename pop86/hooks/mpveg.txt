@@ -1,0 +1,13 @@
+# natives in native/aa1/pin.c (shared): pin gf textures the game reads at +0x4c without LockTexture
+455e73 455e7f H_pin_font_mpi
+472015 47201b H_pin_eax88
+474313 474319 H_pin_eax88
+45b534 45b537 H_pin_addpx
+# 4958c0 (picture + mask) reads pixels too, but between Lock and Unlock: no hook
+# the walk over the tree of screen objects, twice a picture (native/eri/tree.c)
+456e80 func H_tree_update
+457cf0 func H_tree_draw
+# where the letters of a font picture begin, kept in a file (native/aa1/fontcols.c)
+455e70 func H_font_cols_mpi
+# word search: a click without a move on a diagonal letter stopped the game (native/aa1/wordcell.c)
+46c8e0 func H_word_dir

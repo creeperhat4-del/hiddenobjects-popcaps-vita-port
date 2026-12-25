@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|The House Always Loses|Earn every other trophy.|gold:fin2_slot_seven|
+1|B|Ante Up|Complete the first level and collect a clue.|finale_coin|level>2
+2|B|High Five|Complete 5 levels.|fin2_slot_heart|level>6
+3|B|On a Roll|Complete 10 levels.|full:mapicon_roulette|level>11
+4|S|Doubling Down|Complete 18 levels.|finale_card|level>19
+5|G|Case Closed!|Recover the stolen money.|full:finale_newspaper|isgamereplayed=true
+6|B|Room Service|Find a hidden Key.|full:mapicon_hotelroom|keys>1
+7|S|Master Key|Find all 25 hidden Keys.|full:mapicon_vault|keys>25
+8|B|Chip In|Find a hidden Poker Chip.|full:instr03[.45,0,1,1]|chips>1
+9|S|Cashing Out|Find all 25 hidden Poker Chips.|full:finale_moneyroom|chips>25
+10|B|Dusting for Prints|Find a hidden Fingerprint.|lst_icongenoff|fingerprints>1
+11|S|Red-Handed|Find all 25 hidden Fingerprints.|finale_glove|fingerprints>25
+12|B|Lucky Horseshoe|Reach the rank of Inspector.|fin2_slot_horseshoe|rank>6
+13|B|Eye in the Sky|Reach the rank of Private Eye.|full:mapicon_securityroom|rank>8
+14|S|Star Attraction|Reach the rank of Super Sleuth.|fin2_slot_star|rank>12
+15|G|High Roller|Reach the highest rank, Master P.I.|finale_watch|rank>15
+16|B|VIP Access|Score 1,000,000 points in Unlimited Seek & Find.|finale_cocktail|unlimitedscore>1000000
+17|S|Breaking the Bank|Score 5,000,000 points in Unlimited Seek & Find.|full:mapicon_moneywheel|unlimitedscore>5000000

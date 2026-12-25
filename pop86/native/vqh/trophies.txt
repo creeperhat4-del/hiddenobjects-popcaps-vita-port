@@ -1,0 +1,17 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Big Kahuna|Earn every other trophy.|gold:match3_tiki01|
+1|B|Aloha!|Complete your first vacation day.|match3_flower101|level>2
+2|B|Hang Loose|Complete 5 vacation days.|match3_surfboard01|level>6
+3|S|Island Hopper|Complete 14 vacation days.|match3_fish01|level>15
+4|G|Mahalo and Goodbye|Complete your vacation.|title_logo|gamesplayed>1
+5|B|She Sells Seashells|Find a hidden Seashell.|instr03[0,0,.34,1]|specialitem1>1
+6|S|By the Seashore|Find 50 hidden Seashells.|instr03|specialitem1>50
+7|B|Don't Want to Leave|Extend your vacation by a day.|match3_cocktail01|daysunlocked>1
+8|S|Permanent Vacation|Extend your vacation by all 7 days.|match3_beachball01|daysunlocked>7
+9|B|Pearl of a Score|Score 1,000,000 points.|match3_starfish01|score>1000000
+10|S|Treasure Island|Score 5,000,000 points.|match3_pineapple01|score>5000000
+11|S|Paradise Found|Clear the Seek & Find Bonus.|match3_butterfly201|isunlimitedsaffinish=true
+12|S|Three Coconuts in a Row|Clear the Match-3 Bonus.|match3_coconut01*3|isunlimitedbonusfinish=true
+13|S|Shell Collector|Find 25 hidden Seashells.|instr03[.34,0,.67,1]|specialitem1>25
+14|B|Long Weekend|Extend your vacation by 3 days.|mapicon_jounal_up|daysunlocked>3
+15|S|Last Day in Paradise|Reach the end of your trip and pack for home.|match3_flower201|isfinalpuzzle=true

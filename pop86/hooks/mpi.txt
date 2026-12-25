@@ -1,0 +1,8 @@
+# natives in native/aa1/pin.c (shared): pin gf textures the game reads at +0x4c without LockTexture
+44ebf3 44ebff H_pin_font_mpi
+454204 454207 H_pin_addpx
+# the walk over the tree of screen objects, twice a picture (native/eri/tree.c)
+44fc00 func H_tree_update
+4509a0 func H_tree_draw
+# where the letters of a font picture begin, kept in a file (native/aa1/fontcols.c)
+44ebf0 func H_font_cols_mpi

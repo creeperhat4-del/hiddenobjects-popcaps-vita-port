@@ -1,0 +1,246 @@
+{
+"../mpine/newart/aa4/fnt_menubtn_over.png": [
+6152,
+37
+],
+"../mpine/newart/aa5/diag_bottomleft.png": [
+92,
+100
+],
+"../mpine/newart/aa5/diag_bottommid.png": [
+8,
+100
+],
+"../mpine/newart/aa5/diag_bottomright.png": [
+95,
+100
+],
+"../mpine/newart/aa5/diag_leftmid.png": [
+92,
+8
+],
+"../mpine/newart/aa5/diag_rightmid.png": [
+95,
+8
+],
+"../mpine/newart/aa5/diag_topleft.png": [
+92,
+85
+],
+"../mpine/newart/aa5/diag_topmid.png": [
+8,
+85
+],
+"../mpine/newart/aa5/diag_topright.png": [
+95,
+85
+],
+"../mpine/newart/ees/diag_bottomleft.png": [
+86,
+65
+],
+"../mpine/newart/ees/diag_bottommid.png": [
+10,
+65
+],
+"../mpine/newart/ees/diag_bottomright.png": [
+87,
+65
+],
+"../mpine/newart/ees/diag_leftmid.png": [
+86,
+10
+],
+"../mpine/newart/ees/diag_rightmid.png": [
+87,
+10
+],
+"../mpine/newart/ees/diag_topleft.png": [
+86,
+63
+],
+"../mpine/newart/ees/diag_topmid.png": [
+10,
+63
+],
+"../mpine/newart/ees/diag_topright.png": [
+87,
+63
+],
+"../mpine/newart/mpine/fnt_congratulations_med.png": [
+10074,
+53
+],
+"../mpine/newart/mpine/fnt_menubtnup.png": [
+5666,
+30
+],
+"../mpine/newart/mpine/fnt_primaryup.png": [
+9206,
+45
+],
+"../mpine/newart/vqh/diag_bottomleft.png": [
+85,
+87
+],
+"../mpine/newart/vqh/diag_bottommid.png": [
+24,
+87
+],
+"../mpine/newart/vqh/diag_bottomright.png": [
+85,
+87
+],
+"../mpine/newart/vqh/diag_leftmid.png": [
+85,
+24
+],
+"../mpine/newart/vqh/diag_rightmid.png": [
+85,
+24
+],
+"../mpine/newart/vqh/diag_topleft.png": [
+85,
+87
+],
+"../mpine/newart/vqh/diag_topmid.png": [
+24,
+87
+],
+"../mpine/newart/vqh/diag_topright.png": [
+85,
+87
+],
+"art/aa1/btn_lrgdialogover.png": [
+221,
+53
+],
+"art/aa1/btn_lrgdialogup.png": [
+221,
+53
+],
+"art/aa1/btn_smldialogup.png": [
+120,
+53
+],
+"art/aa3/mm_background.jpg": [
+800,
+600
+],
+"art/aa3/mm_btnmainover.png": [
+394,
+121
+],
+"art/aa3/mm_btnmainup.png": [
+394,
+121
+],
+"art/aa4/map_background.jpg": [
+1024,
+768
+],
+"art/aa5/mm_background.jpg": [
+1024,
+768
+],
+"art/ees/title_background.jpg": [
+1024,
+768
+],
+"art/eri/map_background_01start.jpg": [
+800,
+542
+],
+"art/eri/mm_background.jpg": [
+800,
+600
+],
+"art/ewv/btn_lrgdialogover.png": [
+246,
+64
+],
+"art/ewv/btn_lrgdialogup.png": [
+246,
+64
+],
+"art/ewv/btn_smldialogup.png": [
+144,
+64
+],
+"art/mpi/btn_lrgdialogover.png": [
+207,
+44
+],
+"art/mpi/btn_lrgdialogup.png": [
+207,
+44
+],
+"art/mpi/btn_smldialogup.png": [
+111,
+44
+],
+"art/mpine/menu_background.jpg": [
+1024,
+768
+],
+"art/mplon/mm_btnmainover.png": [
+350,
+140
+],
+"art/mplon/mm_btnmainup.png": [
+350,
+140
+],
+"art/mpveg/mm_background.jpg": [
+800,
+600
+],
+"art/vqh/mm_background.jpg": [
+1024,
+768
+],
+"art/vqh/mm_textbox.png": [
+594,
+99
+],
+"cut/aa.png": [
+332,
+137
+],
+"cut/esc.png": [
+500,
+158
+],
+"cut/mpi.png": [
+486,
+160
+],
+"cut/vq.png": [
+713,
+319
+],
+"tmp/ees_head.png": [
+6803,
+39
+],
+"tmp/fnt_dialogscript.png": [
+8883,
+57
+],
+"tmp/fnt_menu_primary_up.png": [
+7572,
+43
+],
+"tmp/fnt_scores_script.png": [
+6615,
+35
+],
+"tmp/fnt_ui_dialogdata_medium.png": [
+4885,
+29
+],
+"tmp/fnt_ui_dialogheader.png": [
+6086,
+37
+]
+}

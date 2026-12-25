@@ -1,0 +1,19 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Knighted|Earn every other trophy.|gold:match3_sheild_01|
+1|B|A Spot of Trouble|Finish level 1 and collect your first clue.|clue_palace|level>2
+2|B|Mind the Gap|Finish 5 levels.|clue_tube|level>6
+3|B|Elementary|Finish 10 levels.|clue_stonehenge|level>11
+4|S|Closing Time|Finish 18 levels.|clue_cottage|level>19
+5|S|Against the Clock|Finish all 25 levels and reach the final puzzle.|match3_clock_01|isfinalpuzzle=true
+6|G|Jolly Good Show|Solve the London Caper.|full:instr01[.05,.08,.95,.92]|gamesplayed>1
+7|B|Key to the City|Find a hidden Key.|sc_castle_key|specialitem1picked#1
+8|B|Heads Up|Find a hidden Crown.|sc_dock_crown|specialitem2picked#1
+9|G|The Crown Jewels|Find all 25 Keys and all 25 Crowns.|instr03|specialitem1picked#25&specialitem2picked#25
+10|S|Cuffed|Find all 25 hidden Handcuffs.|sc_airport_handcuffs|hiddenitempicked#25
+11|B|Eye Spy|Reach the rank of Private Eye.|clue_taxi|rank>7
+12|S|Hats Off|Reach the rank of Super Sleuth.|match3_hat_01|rank>11
+13|G|Scotland Yard Is Calling|Reach the highest rank, Master P.I.|clue_castle|rank>14
+14|B|Lost Property|Find 500 objects in Unlimited Seek & Find.|clue_hydepark|pickedobjectsunlimited<1313&pickedobjectsunlimited>1
+15|S|Spick and Span|Clear Unlimited Seek & Find.|clue_phonebooth|isunlimitedsaffinish=true
+16|B|Kick-Off|Reach level 18 of the Match 3 bonus game.|match3_ball_01|bonusgamelevel>18
+17|S|Tea for Three|Clear the Match 3 bonus game.|match3_crown_01+match3_flag_01+match3_coin_01|isunlimitedbonusfinish=true

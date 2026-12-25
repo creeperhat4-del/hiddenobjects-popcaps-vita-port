@@ -1,0 +1,13 @@
+# natives in native/aa1/pin.c (shared): pin gf textures the game reads at +0x4c without LockTexture
+4ad773 4ad779 H_pin_font
+442a9e 442aa1 H_pin_eax
+45a26b 45a26e H_pin_eax
+45c453 45c456 H_pin_eax
+4afd21 4afd24 H_pin_addpx
+# the walk over the tree of screen objects, twice a picture (native/eri/tree.c)
+4ae730 func H_tree_update
+4b0c00 func H_tree_draw
+# where the letters of a font picture begin, kept in a file (native/aa1/fontcols.c)
+4ad770 func H_font_cols
+# word search: a click without a move on a diagonal letter stopped the game (native/aa1/wordcell.c)
+4600f0 func H_word_dir

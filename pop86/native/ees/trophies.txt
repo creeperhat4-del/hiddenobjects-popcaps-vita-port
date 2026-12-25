@@ -1,0 +1,18 @@
+# id|grade|name|what to do|icon (picture names in the game's own files)|condition|h = hidden
+0|P|Captain of the Emerald Star|Earn every other trophy.|gold:match3_gem01|
+1|B|Rude Awakening|Complete your first level.|match3_bell01|level>2
+2|B|All Hands Missing|Complete 5 levels.|match3_ring01|level>6
+3|S|Below Deck|Complete 15 levels.|match3_gear01|level>16
+4|B|Anchors Aweigh|Find 5 Anchors.|map_trophy_5anchors_lrg|specialitem1>5
+5|S|Dropping Anchor|Find 25 Anchors.|map_trophy_25anchors_lrg|specialitem1>25
+6|G|The Weight of Fifty Anchors|Find all 50 Anchors.|sc_wheelhouse_anchor2|specialitem1>50
+7|S|Land Ho!|Reach the finale.|clue_map01+clue_map05|isfinalpuzzle=true
+8|G|Up, Up and Away|Build the hot air balloon and escape from the Emerald Star.|full:fin2_balloon01|gamesplayed>1
+9|B|First-Class Search|Complete a Perfect Search.|map_trophy_search_lrg|totalperfectsearches>1
+10|S|Fifteen Perfect Searches|Complete 15 Perfect Searches.|map_trophy_5star_lrg|totalperfectsearches>15
+11|S|Seasoned Sailor|Complete 50 scenes.|map_trophy_50scenes_lrg|totalscenescompleted>50
+12|B|Lost and Found|Find 500 objects.|map_trophy_500items_lrg|totalpickeditems>500
+13|S|Ship-Shape|Find 1,000 objects.|map_trophy_1000items_lrg|totalpickeditems>1000
+14|B|Million-Point Voyage|Score 1,000,000 points.|map_trophy_1million_lrg|score>1000000
+15|S|Every Cabin, Every Corner|Clear Unlimited Seek & Find.|match3_spyglass01|isunlimitedsaffinish=true
+16|S|Mystery Solved|Clear the Mystery Bonus Game.|mahjong_tile11+mahjong_tile33+mahjong_tile05|isunlimitedbonusfinish=true|h
