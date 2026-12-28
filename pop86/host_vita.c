@@ -93,7 +93,8 @@ static void key(u32 vk, int down) { win_post(down ? 0x100 : 0x101, vk, 1); }
 // tests in Vita3K: touches.txt in the game folder, read only when clicks.txt is there too: "30:850,420 33:200,200+850,420" = from this second a finger on the screen (960x544) for 0.15 s; "+" a second one with it
 static int test_mode; static void tap_script(SceTouchData *t) { static char b[2048]; static const char *p; static int init; if (!test_mode) return; if (!init) { init = 1; FILE *f = fopen(GAME_DIR "/touches.txt", "r"); if (f) { b[fread(b, 1, sizeof b - 1, f)] = 0; fclose(f); p = b; fprintf(stderr, "TEST: scripted touches: %s\n", b); } }
   double at; int x, y, x2 = -1, y2 = -1, n = 0; const double now = (double)host_us() / 1e6; while (p && *p == ' ') p++; if (!p || sscanf(p, "%lf:%d,%d%n", &at, &x, &y, &n) != 3 || !n || now < at) return; { int k = 0; if (p[n] == '+' && sscanf(p + n, "+%d,%d%n", &x2, &y2, &k) == 2) n += k; }
-  if (now > at + 0.15) { p += n; return; } t->reportNum = x2 >= 0 ? 2 : 1; t->report[0].id = 100; t->report[0].x = (SceInt16)(x * 2); t->report[0].y = (SceInt16)(y * 2); t->report[1].id = 101; t->report[1].x = (SceInt16)(x2 * 2); t->report[1].y = (SceInt16)(y2 * 2); }
+  double len = 0.15; { int k = 0, x3, y3; if (p[n] == '>' && sscanf(p + n, ">%d,%d%n", &x3, &y3, &k) == 2) { n += k; len = 1.1; double f = (now - at - 0.1) / 0.7; if (f < 0) f = 0; if (f > 1) f = 1; x += (int)((x3 - x) * f); y += (int)((y3 - y) * f); } } // ("30:100,100>300,100": a drag, 0.7 s, then a short rest)
+  if (now > at + len) { p += n; return; } t->reportNum = x2 >= 0 ? 2 : 1; t->report[0].id = 100; t->report[0].x = (SceInt16)(x * 2); t->report[0].y = (SceInt16)(y * 2); t->report[1].id = 101; t->report[1].x = (SceInt16)(x2 * 2); t->report[1].y = (SceInt16)(y2 * 2); }
 static const char *clicks_file(void) { static char b[4096]; FILE *f = fopen(GAME_DIR "/clicks.txt", "r"); if (!f) return 0; size_t n = fread(b, 1, sizeof b - 1, f); fclose(f); b[n] = 0; for (char *q = b; *q; q++) if (*q == '\n' || *q == '\r') *q = ' '; fprintf(stderr, "test clicks: %s\n", b); return b; }
 static void host_events_(void);
 // On-screen keyboard (Triangle): the system's IME dialog; its text goes to the game as WM_CHAR. The render thread keeps the dialog drawn.
@@ -219,6 +220,8 @@ static void pad_draw(float ox, float sx, float sy, float gw) { if (!pd_font) pd_
 #include "padq.h" // (every button press since the last read)
 #include "fpsbox.h" // (hold SELECT: 30 / 60 frames a second, for games that ask: game_fps_menu)
 void host_events(void) { u64 t0 = host_us(); host_events_(); pop_st[5] += host_us() - t0; }
+// a stick pushed nearly straight goes straight: within about 9 degrees of an axis the other one is 0 (and it fades in from there)
+static void stick_straight(float *ax, float *ay) { const float x = *ax < 0 ? -*ax : *ax, y = *ay < 0 ? -*ay : *ay; const float k = 0.16f; if (x + y <= 0) return; if (y < x * k) *ay = 0; else if (x < y * k) *ax = 0; else if (y < x) *ay *= (y - x * k) / (y * (1 - k)); else *ax *= (x - y * k) / (x * (1 - k)); }
 static void host_events_(void) { // called by the game's message loop, often: the pads are read at most 120 times a second
   { static int i; static const char *src; if (!i) { i = 1; src = clicks_file(); test_mode = src != 0; } if (src) script(src);
     static const char *ps; static int pi; if (!pi) { pi = 1; if (src) { static char pb[2048]; FILE *f = fopen(GAME_DIR "/pads.txt", "r"); if (f) { size_t n = fread(pb, 1, sizeof pb - 1, f); fclose(f); while (n && (u8)pb[n - 1] <= 32) n--; pb[n] = 0; for (char *q = pb; *q; q++) if (*q == '\n' || *q == '\r') *q = ' '; if (n) { ps = pb; fprintf(stderr, "TEST: scripted buttons from pads.txt: %s\n", pb); } } } } if (ps) pad_script(ps); }
@@ -231,9 +234,10 @@ static void host_events_(void) { // called by the game's message loop, often: th
     if (!zw_on()) pad_input(b); else { static SceCtrlData r[64]; pq_sample s[64]; const int rn = sceCtrlPeekBufferPositive(0, r, 64); // (the hidden object games: every press since the last read, padq.h)
       for (int k = 0; k < rn; k++) { s[k].t = r[k].timeStamp; s[k].b = 0; for (unsigned i = 0; i < sizeof m / sizeof m[0]; i++) if (r[k].buttons & m[i][0]) s[k].b |= m[i][1]; }
       if (rn > 0 && pq_read(s, rn, ime_open_ != 0, pd_frame_n, pd_xq || pd_xup ? PB_CROSS : 0, pad_input)) { p.buttons = 0; p.lx = p.ly = 128; } }
-    float ax = (p.lx - 127.5f) / 127.5f, ay = (p.ly - 127.5f) / 127.5f, mm = ax * ax + ay * ay;
-    if (!pd_nt || pd_free) { float d = pd_free ? 0.3f : 0.6f; if (p.buttons & SCE_CTRL_LEFT) ax = -d, mm = 1; if (p.buttons & SCE_CTRL_RIGHT) ax = d, mm = 1; if (p.buttons & SCE_CTRL_UP) ay = -d, mm = 1; if (p.buttons & SCE_CTRL_DOWN) ay = d, mm = 1; } // (nothing to jump to, or the free pointer of gameplay: the d-pad moves the pointer, slowly in gameplay)
-    if (mm > 0.04f) { float sp = 620 * dt * (0.35f + 0.65f * (mm > 1 ? 1 : mm)); pad_stick(); moveto(cx + ax * sp, cy + ay * sp); }
+    float ax = (p.lx - 127.5f) / 127.5f, ay = (p.ly - 127.5f) / 127.5f, mm = ax * ax + ay * ay; stick_straight(&ax, &ay);
+    if (!pd_nt || (pd_free && !(game_pad_jumps && game_pad_jumps()))) { float d = pd_free ? 0.3f : 0.6f; const int hx = ((p.buttons & SCE_CTRL_RIGHT) != 0) - ((p.buttons & SCE_CTRL_LEFT) != 0), hy = ((p.buttons & SCE_CTRL_DOWN) != 0) - ((p.buttons & SCE_CTRL_UP) != 0); if (hx || hy) { const float k = hx && hy ? 0.7071f : 1; ax = d * k * (float)hx; ay = d * k * (float)hy; mm = 1; } } // (both axes from the d-pad: the stick's resting value on the other one made the pointer drift sideways) // (nothing to jump to, or the free pointer of gameplay: the d-pad moves the pointer, slowly in gameplay)
+    float fine = 1; if ((zw_on() || game_pad_slow) && pd_free) { const float rx = (p.rx - 127.5f) / 127.5f, ry = (p.ry - 127.5f) / 127.5f, rr = rx * rx + ry * ry; if (rr > 0.06f && mm <= 0.04f) { ax = rx; ay = ry; mm = rr; stick_straight(&ax, &ay); fine = 0.35f; } else if (game_pad_slow && game_pad_slow() && (b & PB_L)) fine = 0.35f; } // (the right stick, or L held: a slow pointer for small things)
+    if (mm > 0.04f) { float sp = fine * 620 * dt * (0.35f + 0.65f * (mm > 1 ? 1 : mm)); pad_stick(); moveto(cx + ax * sp, cy + ay * sp); }
     cursor_on = !pd_mode && pd_show; old = p.buttons; }
   else if (sceCtrlPeekBufferPositive(0, &p, 1) >= 0) {
     // the game lists targets (native/<game>/input.c game_targets: x, y, kind): in a level / the bonus round (kinds 0, 1, 2, 4: orders,
@@ -251,7 +255,7 @@ static void host_events_(void) { // called by the game's message loop, often: th
       else if (lvl && (nb & SCE_CTRL_SQUARE)) ok = nav_kind((int)cx, (int)cy, 4, 1, &tx, &ty);
       if (ok) { cursor_on = 1; ring_on = 1; moveto((float)tx, (float)ty); } }
     float ax = (p.lx - 127.5f) / 127.5f, ay = (p.ly - 127.5f) / 127.5f, m = ax * ax + ay * ay;
-    if (!nt) { if (p.buttons & SCE_CTRL_LEFT) ax = -0.6f, m = 1; if (p.buttons & SCE_CTRL_RIGHT) ax = 0.6f, m = 1; if (p.buttons & SCE_CTRL_UP) ay = -0.6f, m = 1; if (p.buttons & SCE_CTRL_DOWN) ay = 0.6f, m = 1; }
+    if (!nt) { const int hx = ((p.buttons & SCE_CTRL_RIGHT) != 0) - ((p.buttons & SCE_CTRL_LEFT) != 0), hy = ((p.buttons & SCE_CTRL_DOWN) != 0) - ((p.buttons & SCE_CTRL_UP) != 0); if (hx || hy) { ax = 0.6f * (float)hx; ay = 0.6f * (float)hy; m = 1; } }
     if (m > 0.04f) { float v = 620 * dt * (0.35f + 0.65f * (m > 1 ? 1 : m)); cursor_on = 1; ring_on = 0; moveto(cx + ax * v, cy + ay * v); }
     u32 d = p.buttons ^ old, lb = lvl ? SCE_CTRL_CROSS : (SCE_CTRL_CROSS | SCE_CTRL_RTRIGGER), rb = lvl ? SCE_CTRL_CIRCLE : (SCE_CTRL_SQUARE | SCE_CTRL_LTRIGGER);
     if (d & lb) { int dn = (p.buttons & lb) != 0, od = (old & lb) != 0; if (dn != od) button(0, dn); if (dn) cursor_on = 1; }
@@ -262,7 +266,7 @@ static void host_events_(void) { // called by the game's message loop, often: th
     if (zw_on()) { static u8 was[256]; static int main_ = -1; u8 is[256] = { 0 }; int m = -1; pd_plate = ps_plate != 0; // (was: 1 a finger on the picture, 2 one that began on the prompts' plate; each finger keeps its part)
       for (int i = 0; i < (int)t.reportNum && i < 6; i++) { const int id = t.report[i].id & 255; int st = was[id]; if (!st) { const int b = pd_plate ? ps_at(t.report[i].x * 0.5f, t.report[i].y * 0.5f) : 0; st = b ? 2 : 1; if (b) pad_tap(b); } is[id] = (u8)st; if (st == 1 && (m < 0 || id == main_)) m = i; }
       memcpy(was, is, sizeof was); main_ = m >= 0 ? t.report[m].id & 255 : -1; const float sx = m < 0 ? 0 : t.report[m].x * 0.5f, sy = m < 0 ? 0 : t.report[m].y * 0.5f;
-      if (m >= 0) { cursor_on = 0; ring_on = 0; pad_touch(); if (!tdown) { tdown = 1; zt_down(sx, sy, pw, (int)tw, (int)th, now / 1000); } else zt_move(sx, sy, pw, (int)tw, (int)th, (old & (SCE_CTRL_CROSS | SCE_CTRL_RTRIGGER)) != 0); }
+      if (m >= 0) { cursor_on = 0; ring_on = 0; pad_touch(); if (!tdown) { tdown = 1; zt_down(sx, sy, pw, (int)tw, (int)th, now / 1000); } else zt_move(sx, sy, pw, (int)tw, (int)th, (old & (SCE_CTRL_CROSS | SCE_CTRL_RTRIGGER)) != 0, now / 1000); }
       else if (tdown) { tdown = 0; zt_up(now / 1000); }
       if (tc_cx >= 0 && ((int)cx != tc_cx || (int)cy != tc_cy)) { cx = (float)tc_cx; cy = (float)tc_cy; } }
     else if (t.reportNum) { float x = (t.report[0].x * 0.5f - px) * tw / pw, y = t.report[0].y * 0.5f * th / 544; if (x < 0) x = 0; if (y < 0) y = 0; if (x > tw - 1) x = (float)tw - 1; if (y > th - 1) y = (float)th - 1;

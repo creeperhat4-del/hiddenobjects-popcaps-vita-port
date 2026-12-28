@@ -18,4 +18,4 @@ static int open_(void) { static int st; if (st) return st > 0; st = -1; for (int
 // at 0x4669a7: edx = the pack's FILE (not used), ecx = where the file starts, esi+0x2c its size, edi+4 the memory for it; both calls and their pushes are replaced
 void H_pack_file(cpu_t *c) { const u32 off = c->ecx, n = M32(c->esi + 0x2c), d = M32(c->edi + 4); if (!open_() || off > fsz || n > fsz - off) { fprintf(stderr, "[pack] STOP: no file of %u bytes at %u\n", n, off); return; }
   static int lg_ = -1; if (lg_ < 0) lg_ = getenv("POP_PACK_LOG") != 0; if (lg_) fprintf(stderr, "[pack] file %u %u\n", off, n); // (packchk.py: every one must be an entry of the list)
-  const int late = gf_rd_defer && gf_rd_defer(off, n); pack_read(0, off, G + d, late ? 4096 : n); }
+  const int late = gf_rd_defer ? gf_rd_defer(off, n) : 0; pack_read(0, off, G + d, late == 2 ? 0 : late ? 4096 : n); } // (2: gf.c knows its size: nothing now)

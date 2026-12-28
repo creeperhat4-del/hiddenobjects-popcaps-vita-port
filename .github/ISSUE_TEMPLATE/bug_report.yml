@@ -11,7 +11,7 @@ body:
     attributes:
       label: Port version
       description: The version of the VPK you installed (from the Releases page).
-      placeholder: "1.0.0"
+      placeholder: "1.1.0"
     validations:
       required: true
   - type: input

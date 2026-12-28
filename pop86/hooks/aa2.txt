@@ -11,3 +11,5 @@
 4ad770 func H_font_cols
 # word search: a click without a move on a diagonal letter stopped the game (native/aa1/wordcell.c)
 4600f0 func H_word_dir
+# the lists of changed areas, joined instead of cut into slivers (native/eri/region.c)
+4b8210 func H_region_add

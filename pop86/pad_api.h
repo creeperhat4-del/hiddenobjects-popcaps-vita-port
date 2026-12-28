@@ -13,9 +13,14 @@ int game_pad_follow(const pad_tgt *cur, const pad_tgt *t, int n, pad_tgt *want) 
 int game_pad_button(int btn, const pad_tgt *cur, const pad_tgt *t, int n, pad_tgt *want, u32 *key) __attribute__((weak));
 int game_pad_prompts(const pad_tgt *cur, const pad_tgt *t, int n, pad_prompt *p, int max, char *item, int item_n) __attribute__((weak));
 void game_pad_pressed(const pad_tgt *cur) __attribute__((weak)); // (Cross went down on this target)
-// free pointer (gameplay, the user 2026-12-23: "no skill when it chooses the right spot"): no highlight, no jumps; the stick steers the
+// free pointer (gameplay): no highlight, no jumps; the stick steers the
 // pointer, the d-pad nudges it, Cross clicks. The targets still name what is under the pointer (cur of game_pad_button / _prompts).
 int game_pad_free(void) __attribute__((weak));
+// the d-pad in a puzzle (hidden object games):
+// 0 = pad.h's own choice, 1 = focus *want, 2 = only the pointer goes to want->x, y (in small steps: something is being dragged), -1 = stay
+int game_pad_dir(const pad_tgt *cur, const pad_tgt *t, int n, int dx, int dy, pad_tgt *want) __attribute__((weak));
+int game_pad_jumps(void) __attribute__((weak)); // 1: with the free pointer the d-pad jumps (game_pad_dir) instead of moving the pointer
+int game_pad_slow(void) __attribute__((weak));  // 1: L held slows the free pointer, R is a second Cross (searching a picture; hidden object games)
 // pointer steps (Chuzzle 2026-12-24: the board takes only part of a long pointer move while a row is dragged): > 0 = a jump to another
 // target is sent as moves of at most this many pixels (all at once); 0 / absent = one move
 int game_pad_step(void) __attribute__((weak));

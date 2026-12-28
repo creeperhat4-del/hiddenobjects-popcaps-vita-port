@@ -137,6 +137,7 @@ make_trophies() {
 compile() {
   local g=$1 p=0 log="$LOG/program_$1.log"; rm -rf "$W/out_${g:?}"; mkdir -p "$W/out_$g"
   "$PY" -I "$SRC/pop86.py" "$W/programs/${PROG[$g]}" "$W/out_$g"
+  "$PY" -I "$TOOLS/picsizes.py" "$OUT/popcap/$g" "$W/out_$g"  # the sizes of the pictures in your data folder: they load faster on the Vita
   conf() { cmake -G Ninja -S "$SRC" -B "$W/vita_$g" -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake" -DOUT="$W/out_$g" -DTITLE="${NAME[$g]}" -DTITLEID="${ID[$g]}" \
     -DGAME_DIR="ux0:data/popcap/$g" -DGAME_EXE="${PROG[$g]}" -DART="$W/art_$g" -DMEM_MB="${MEM[$g]}" -DHEAP_MB="${HEAP[$g]}" -DOPJ="$W/opj" -DPAD_KB="$1"; }
   conf 0
@@ -147,6 +148,9 @@ compile() {
   done
   cp "$W/vita_$g/eboot.bin" "$W/$g.bin"; rm -rf "$W/vita_${g:?}" "$W/out_${g:?}"  # (about 300 MB a game)
 }
+# After an update of the port (git pull) every program is built again; the data folders and the tools are kept
+now=$(cd "$HERE" && find pop86 tools/picsizes.py -name __pycache__ -prune -o -path pop86/launcher -prune -o \( -type f -o -type l \) -print | LC_ALL=C sort | xargs cat | sha256sum)
+[ "$(cat "$LOG/sources.sum" 2>/dev/null)" = "$now" ] || { rm -f "$LOG"/program_*.done "$LOG"/trophies_*.done; echo "$now" > "$LOG/sources.sum"; }
 DONE=()
 for g in "${FOUND[@]}"; do
   try "trophies_$g" "${NAME[$g]}: its trophy set, from its own pictures" make_trophies "$g"
@@ -159,7 +163,7 @@ done
 make_launcher() {
   local a="$W/launcher/launcher" s="$W/stage" g f; export EXTRACTED="$W/launcher/extracted" GAMES="${DONE[*]}" BAKED="$W/launcher/baked" LA="$W/launcher/la" LAYOUT="$W/launcher/src/layout.h" GAMES_TXT="$W/launcher/games.txt"
   rm -rf "$W/launcher" "$s"; mkdir -p "$a"/{art,cut,card,tmp} "$W/launcher/mpine/newart" "$EXTRACTED" "$BAKED" "$LA" "$W/launcher/src" "$s"/{launcher,sce_sys/livearea/contents,sce_sys/trophy}
-  cp "$TOOLS"/launcher_art/* "$a/"; for g in "${KEYS[@]}"; do echo "$g|${PROG[$g]}|${NAME[$g]}|${ID[$g]}"; done > "$GAMES_TXT"; cd "$a"
+  cp "$TOOLS"/launcher_art/*.* "$a/"; for g in "${KEYS[@]}"; do echo "$g|${PROG[$g]}|${NAME[$g]}|${ID[$g]}"; done > "$GAMES_TXT"; cd "$a"
   "$PY" - "$W/unpacked" <<'P'
 import os,sys
 sys.path.insert(0,'.'); import own,shutil

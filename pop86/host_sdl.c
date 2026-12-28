@@ -26,6 +26,7 @@ void host_sleep(u32 ms) { if (virt()) { vt_ += ms * 1000ull; pop_st[0]++; pop_st
 #include "host_script.h"
 #include "bars.h"
 #include "touch.h"
+#include "zoom.h" // (hidden object games: the same touch rules as on the Vita, for POP_TOUCH)
 // pad.h's host side (PC checks with POP_PAD): the pointer and buttons as the game's mouse and keys
 // the Vita's keyboard for a name box; the PC types the text as if OK was pressed (tests)
 void host_text_entry(const char *initial, int max, int clear, int enter) { if (clear) for (int i = 0; i < max + 2; i++) { win_post(0x100, 8, 1); win_post(0x102, 8, 1); win_post(0x101, 8, 0xc0000001u); }
@@ -36,11 +37,14 @@ static void pad_host_button(int r, int down) { u32 l = (u32)(tc_cy << 16 | (tc_c
 static void pad_host_key(u32 vk, int down) { win_post(down ? 0x100 : 0x101, vk, 1); }
 static void pad_host_keyboard(void) { if (pd_log > 0) fprintf(stderr, "[pad] keyboard\n"); }
 // POP_TOUCH="36:d194,124 36.5:m230,300 37:m274,524 37.5:u": scripted touches (seconds: down / move / up) through touch.h
+#define ZTS(x, y) (float)(x) * 544.0f / (float)th, (float)(y) * 544.0f / (float)th, (int)(tw * 544 / th)
+void host_test_touch(int what, int x, int y) { const u64 ms = host_us() / 1000; if (what == 0) { pad_touch(); zt_down(ZTS(x, y), (int)tw, (int)th, ms); } else if (what == 1) { pad_touch(); zt_move(ZTS(x, y), (int)tw, (int)th, 0, ms); } else zt_up(ms); }
+void host_test_pad(u32 held) { pad_input(held); } void host_test_stick(int x, int y) { pad_stick(); pad_host_move(x, y); }
 static void touch_script(const char *src) { static const char *p; static int init; if (!init) { init = 1; p = src; } double t = (double)host_us() / 1e6, at; int x, y, n;
   while (p && *p) { while (*p == ' ') p++; if (!*p) break; n = 0;
-    if (sscanf(p, "%lf:d%d,%d%n", &at, &x, &y, &n) == 3) { if (t < at) return; tch_down(x, y); }
-    else if (sscanf(p, "%lf:m%d,%d%n", &at, &x, &y, &n) == 3) { if (t < at) return; tch_move(x, y); }
-    else if (sscanf(p, "%lf:u%n", &at, &n) == 1 && n) { if (t < at) return; tch_up(); }
+    if (sscanf(p, "%lf:d%d,%d%n", &at, &x, &y, &n) == 3) { if (t < at) return; if (zw_on()) { pad_touch(); zt_down(ZTS(x, y), (int)tw, (int)th, host_us() / 1000); } else tch_down(x, y); }
+    else if (sscanf(p, "%lf:m%d,%d%n", &at, &x, &y, &n) == 3) { if (t < at) return; if (zw_on()) zt_move(ZTS(x, y), (int)tw, (int)th, 0, host_us() / 1000); else tch_move(x, y); }
+    else if (sscanf(p, "%lf:u%n", &at, &n) == 1 && n) { if (t < at) return; if (zw_on()) zt_up(host_us() / 1000); else tch_up(); }
     else { p = 0; return; } p += n; } }
 void host_events(void) { if (fixed_snd) { static u64 done; static s16 b[2048]; u64 due = vt_ * 441 / 10000; while (done < due) { u32 n = due - done > 1024 ? 1024 : (u32)(due - done); snd_mix(b, n, 44100); done += n; } } script(getenv("POP_CLICKS")); touch_script(getenv("POP_TOUCH")); pad_script(getenv("POP_PAD")); SDL_Event e; static int live_in = -1; if (live_in < 0) live_in = getenv("POP_INPUT") != 0; /* test runs ignore the real mouse and keyboard (the window shows on the user's screen); POP_INPUT=1 lets them through */ while (SDL_PollEvent(&e)) { if (e.type == SDL_QUIT) win_post(0x10, 0, 0); else if (!live_in) continue; else if (e.type == SDL_MOUSEMOTION) { win_mouse(e.motion.x, e.motion.y); win_post(0x200, (u32)(e.motion.state & 1), (u32)(e.motion.y << 16 | (e.motion.x & 0xffff))); } else if (e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEBUTTONUP) { int dn = e.type == SDL_MOUSEBUTTONDOWN; win_mouse(e.button.x, e.button.y); win_post(e.button.button == 3 ? (dn ? 0x204 : 0x205) : (dn ? 0x201 : 0x202), (u32)dn, (u32)(e.button.y << 16 | (e.button.x & 0xffff))); } else if (e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) { SDL_Keycode k = e.key.keysym.sym; u32 vk = k == SDLK_LEFT ? 37 : k == SDLK_UP ? 38 : k == SDLK_RIGHT ? 39 : k == SDLK_DOWN ? 40 : k >= 'a' && k <= 'z' ? (u32)k - 32 : k < 128 ? (u32)k : 0; win_post(e.type == SDL_KEYDOWN ? 0x100 : 0x101, vk, 1); } }
   if (secs && (double)host_us() / 1e6 > secs) { pop_end("time is up"); } }

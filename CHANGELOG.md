@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0
+
+**Speed**
+
+- Puzzles with many moving parts (match three, matching tiles): far less is drawn twice when particles, text and tiles move at the
+  same time.
+- The game no longer stops for every single picture of a new scene to look up its size; the pictures are read in the background.
+  Reading a scene's files takes about 40 ms instead of 110 to 125 ms (Around the World, on a Vita). The rest of the pause is still
+  there.
+
+**Touch**
+
+- The word search works: draw over the letters of a word. Before, touch did nothing there.
+- Jigsaw pieces and tiles follow your finger: put it on a piece, drag, let go. No more double taps to pick up and put down.
+- A slow tap on an object counts too. Before, only quick taps did.
+
+**Buttons**
+
+- L and R turn a jigsaw piece in your hand, or a tile, to the left and to the right. With nothing in your hand they choose the next
+  jigsaw piece. On a map they go to the next place.
+- In a scene, L makes the pointer slow and R picks up, like Cross. The right stick is a slow pointer.
+- START opens the menu, pauses and resumes. SELECT gives a hint.
+- In a puzzle, the D-pad stays on the pieces and no longer jumps to Menu, Pause or Hint.
+- The D-pad moves the pointer in a straight line.
+- The prompts at the right show the new buttons.
+
+**Fixed**
+
+- The Vegas Heist: jigsaw pieces could not be picked up.
+
+**Building**
+
+- `build.sh` compiles the games again after an update of the port. The data folders from 1.0.0 stay valid.
+
 ## 1.0.0 (first release)
 
 - 17 hidden-object games in one app: seven Mystery P.I., five Amazing Adventures, three Escape and two Vacation Quest games, from

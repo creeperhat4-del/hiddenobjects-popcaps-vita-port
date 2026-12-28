@@ -7,3 +7,5 @@
 49be20 func H_tree_draw
 # where the letters of a font picture begin, kept in a file (native/aa1/fontcols.c)
 498190 func H_font_cols
+# the lists of changed areas, joined instead of cut into slivers (native/eri/region.c)
+4a2bb0 func H_region_add

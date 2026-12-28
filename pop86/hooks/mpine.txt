@@ -15,3 +15,5 @@
 4669a7 4669c9 H_pack_file
 # word search: a click without a move on a diagonal letter could stop the game (native/aa1/wordcell.c)
 47f960 func H_word_dir
+# the lists of changed areas, joined instead of cut into slivers (native/eri/region.c)
+4f0fc0 func H_region_add

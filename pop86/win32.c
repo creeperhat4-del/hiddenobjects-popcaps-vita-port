@@ -308,8 +308,8 @@ W(GetNumberFormatA) { const char *s = STR(ARG(2)); char t[64]; int l = (int)strc
 #include "win_reg.h"
 // ---- window
 static u32 wproc, wlong[64], wstyle; static struct { u32 m, w, l; } Q[256]; static u32 qr, qw; static int mx, my; enum { HWND_ = 0x200 }; static int WW = 640, HH = 480;
-static int mb_l, mb_r; void win_post(u32 m, u32 w, u32 l) { if (m == 0x201) mb_l = 1; if (m == 0x202) mb_l = 0; if (m == 0x204) mb_r = 1; if (m == 0x205) mb_r = 0; if (qw - qr < 256) { Q[qw & 255].m = m; Q[qw & 255].w = w; Q[qw & 255].l = l; qw++; } }
-void win_mouse(int x, int y) { mx = x; my = y; }
+static int mb_l, mb_r; u32 win_presses; int win_button(void) { return mb_l; } void win_post(u32 m, u32 w, u32 l) { if (m == 0x201) mb_l = 1, win_presses++; if (m == 0x202) mb_l = 0; if (m == 0x204) mb_r = 1; if (m == 0x205) mb_r = 0; if (qw - qr < 256) { Q[qw & 255].m = m; Q[qw & 255].w = w; Q[qw & 255].l = l; qw++; } }
+void win_mouse(int x, int y) { mx = x; my = y; } void win_mouse_pos(int *x, int *y) { *x = mx; *y = my; } // (hogpad.c)
 static u32 sendm(cpu_t *c, u32 m, u32 w, u32 l) { return wproc ? guest(c, wproc, 4, HWND_, m, w, l) : 0; }
 // window classes by name/atom; windows of the main thread share HWND_ (the game window), windows that other threads make get their own
 // handle and procedure (Peggle's message thread has a hidden window: its class must not take over the game window's messages)

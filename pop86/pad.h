@@ -19,9 +19,10 @@ static void pad_host_move(int x, int y); static void pad_host_button(int right, 
 static int pad_on(void) { return game_pad_targets != 0; }
 // what the picture shows (written by the game's thread each frame, read by the render thread: two copies, flipped)
 #define PAD_NP 12
+#define PD_MAX 240 /* (a word search has over 100 letters; 64 until 1.1.0) */
 typedef struct { int show, focus, kind; float x, y, w, h; char item[24]; int np; pad_prompt p[PAD_NP]; } pad_view;
 static pad_view pv_[2]; static volatile int pv_i;
-static int pd_mode, pd_show = 1, pd_has, pd_frame_n, pd_movef = -100, pd_nt; static pad_tgt pd_cur, pd_T[64];
+static int pd_mode, pd_show = 1, pd_has, pd_frame_n, pd_movef = -100, pd_nt; static pad_tgt pd_cur, pd_T[PD_MAX];
 static u32 pd_old, pd_new, pd_rel; static int pd_xq, pd_xup; // (Cross: a press waiting for the pointer to settle; its release waits for the press)
 static int pd_dg, pd_dgx, pd_dgy, pd_dgx1, pd_dgf; // (PA_DRAG: 1 the pointer went to the start, 2 pressed, 3 moved to the end)
 static int pd_log = -1, pd_free; // (pd_free: the game wants the free pointer now, game_pad_free)
@@ -58,9 +59,9 @@ static void pad_frame(void) {
     pd_log = getenv("POP_PADLOG") != 0;
 #endif
   }
-  pd_nt = game_pad_targets(pd_T, 64);
+  pd_nt = game_pad_targets(pd_T, PD_MAX);
   if (pd_has) { int k = -1; for (int i = 0; i < pd_nt; i++) if (pd_T[i].id == pd_cur.id) { k = i; break; }
-    if (k < 0) { pd_has = 0; if (pd_log > 0) fprintf(stderr, "[pad] f%d focus lost\n", pd_frame_n); } else if (pd_T[k].x != pd_cur.x || pd_T[k].y != pd_cur.y) { if (pd_mode) pad_focus(&pd_T[k]); else pd_cur = pd_T[k]; } else pd_cur = pd_T[k]; }
+    if (k < 0) { pd_has = 0; if (pd_log > 0) fprintf(stderr, "[pad] f%d focus lost\n", pd_frame_n); } else if (pd_T[k].x != pd_cur.x || pd_T[k].y != pd_cur.y) { if (pd_mode && !(pd_xq == 2 && game_pad_dir)) pad_focus(&pd_T[k]); else pd_cur = pd_T[k]; } /* (a block being pushed with Cross held: the pointer leads, the frame follows) */ else pd_cur = pd_T[k]; }
   pad_tgt want; pd_free = game_pad_free && game_pad_free(); const pad_tgt *cur = pd_has ? &pd_cur : 0;
   if (pd_free) { pd_grab = 0; pd_mode = 0; pd_has = 0; cur = 0; int k = pad_under(tc_cx, tc_cy); if (k >= 0) cur = &pd_T[k]; } // (what is under the pointer)
   else { if (pd_wasfree && game_pad_first && pd_show) pd_grab = 1; // (without this, "Cross: Choose" pressed where the pointer happened to be, jigsaws and scenes with "How to play", 12-25)
@@ -68,10 +69,14 @@ static void pad_frame(void) {
     if (game_pad_follow && game_pad_follow(cur, pd_T, pd_nt, &want) && (pd_mode || pd_show)) pad_focus(&want);
     if (!pd_has && pd_mode && pd_nt) { int k = game_pad_first ? game_pad_first(pd_T, pd_nt, &pd_cur) : -1; if (k < 0) k = pad_nearest(pd_cur.x, pd_cur.y); if (k >= 0) pad_focus(&pd_T[k]); } cur = pd_has ? &pd_cur : 0; }
   u32 nb = pd_new, rb = pd_rel; pd_new = pd_rel = 0;
+  if ((nb & PB_DPAD) && game_pad_dir && (pd_free ? game_pad_jumps && game_pad_jumps() : pd_mode && pd_has)) { const int dx = nb & PB_LEFT ? -1 : nb & PB_RIGHT ? 1 : 0, dy = dx ? 0 : nb & PB_UP ? -1 : 1; const int r = game_pad_dir(cur, pd_T, pd_nt, dx, dy, &want);
+    if (r) nb &= ~(u32)PB_DPAD; if (r == 1) pad_focus(&want); else if (r == 2) { const int x0 = tc_cx, y0 = tc_cy, ex = want.x - x0, ey = want.y - y0, a = abs(ex) > abs(ey) ? abs(ex) : abs(ey), k = (a + 5) / 6; for (int i = 1; i <= k; i++) pad_host_move(x0 + ex * i / k, y0 + ey * i / k); } }
   if ((nb & PB_DPAD) && !pd_free) { int dx = nb & PB_LEFT ? -1 : nb & PB_RIGHT ? 1 : 0, dy = dx ? 0 : nb & PB_UP ? -1 : 1;
     if (pd_nt) { if (!pd_mode || !pd_has) { int k = !pd_steered && game_pad_first ? game_pad_first(pd_T, pd_nt, 0) : -1; if (k < 0) k = pad_nearest(tc_cx, tc_cy); if (k >= 0) pad_focus(&pd_T[k]); } else { int k = pad_dir(pd_cur.x, pd_cur.y, dx, dy); if (k >= 0) pad_focus(&pd_T[k]); } } }
-  static const int other[] = { PB_L, PB_R, PB_TRIANGLE, PB_SQUARE, PB_CIRCLE };
-  for (int b = 0; b < 5; b++) if (nb & other[b]) { u32 key = 0; int r = game_pad_button ? game_pad_button(other[b], cur, pd_T, pd_nt, &want, &key) : other[b] == PB_CIRCLE ? (key = 0x1b, PA_KEY) : other[b] == PB_TRIANGLE ? PA_KEYBOARD : PA_NONE;
+  if (game_pad_slow) { if (game_pad_slow() && (nb & PB_R)) nb = (nb & ~(u32)PB_R) | PB_CROSS; if (rb & PB_R) rb |= PB_CROSS; }
+  static const int other[] = { PB_L, PB_R, PB_TRIANGLE, PB_SQUARE, PB_CIRCLE, PB_START, PB_SELECT }; const int no = game_pad_slow ? 7 : 5; // (START and SELECT: the hidden object games; elsewhere the keys below)
+  for (int b = 0; b < no; b++) if (nb & other[b]) { u32 key = 0; int r = game_pad_button ? game_pad_button(other[b], cur, pd_T, pd_nt, &want, &key) : other[b] == PB_CIRCLE ? (key = 0x1b, PA_KEY) : other[b] == PB_TRIANGLE ? PA_KEYBOARD : PA_NONE;
+    if (r && b >= 5) nb &= ~(u32)other[b];
     if (pd_log > 0 && r) fprintf(stderr, "[pad] f%d button %x -> action %d\n", pd_frame_n, other[b], r);
     if (r == PA_FOCUS) pad_focus(&want); else if (r == PA_CLICK) { if (pd_free && game_pad_first && tc_cx >= 0) { if (pd_bx < 0) { pd_bx = tc_cx; pd_by = tc_cy; } pd_bt = 4; } pad_focus(&want); pd_xq = 1; pd_xup = 1; } else if (r == PA_RCLICK) tc_putback(); // (touch.h: at a spot with nothing under it, if the game names one)
     else if (r == PA_KEY) { pad_host_key(key, 1); pad_host_key(key, 0); } else if (r == PA_KEYBOARD) pad_host_keyboard();

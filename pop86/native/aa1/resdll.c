@@ -99,7 +99,7 @@ static int wname(u32 w, char *out, int cap) { if (w < 0x10000) return 0; int i =
 u64 host_us(void); static u64 rd_us, rd_kb; static u32 rd_n; // (time spent reading: a log line now and then)
 static u32 tick, held; // (lookups so far; bytes of pictures in guest memory)
 static int is_pic(const rd_ent *e) { const char *x = strrchr(e->name, '.'); return x && (!strcasecmp(x, ".png") || !strcasecmp(x, ".jpg")); }
-static int late(const rd_ent *e) { return F2 && gf_rd_defer && is_pic(e) && strncasecmp(e->name, "fnt", 3) && gf_rd_defer(e->off, e->size); }
+static int late(const rd_ent *e) { return F2 && gf_rd_defer && is_pic(e) && strncasecmp(e->name, "fnt", 3) ? gf_rd_defer(e->off, e->size) : 0; } // (0 all of it now, 1 its first RD_FRONT bytes, 2 nothing)
 // make room for a picture of `need` bytes: drop the pictures not looked up lately
 static void rd_drop(u32 need) { if (held + need <= RD_KEEP) return;
   const u32 h0 = held;
@@ -116,7 +116,7 @@ u32 resdll_find(u32 module, u32 name, u32 type) {
   if (e->data && e->part && !late(e)) { if (!rd_at(e->off, G + e->data, e->size)) { fprintf(stderr, "[resdll] %s: cannot read %u bytes\n", n, e->size); return 0; } e->part = 0; } // (asked for again, not as a picture that can wait: all of it now)
   if (!e->data) { if (is_pic(e)) rd_drop(e->size);
     const u32 d = galloc(e->size ? e->size : 1), h = e->entry ? e->entry : galloc(8);
-    const u64 t0 = host_us(); const int lt = d && h && late(e); const u32 m = lt ? RD_FRONT : e->size; const int ok = d && h && rd_at(e->off, G + d, m); rd_us += host_us() - t0; rd_kb += m; if (lt) { nlate++; blate += e->size >> 10; if (getenv("POP_RD_POISON")) memset(G + d + m, 0xdb, e->size - m); } if (++rd_n == 100 || rd_n == 350 || rd_n % 1000 == 0) fprintf(stderr, "[resdll] %u reads, %u KB, %u ms; %u pictures (%u KB) left to be read later\n", rd_n, (unsigned)(rd_kb >> 10), (unsigned)(rd_us / 1000), nlate, blate);
+    const u64 t0 = host_us(); const int lt = d && h ? late(e) : 0; const u32 m = lt == 2 ? 0 : lt ? RD_FRONT : e->size; const int ok = d && h && rd_at(e->off, G + d, m); rd_us += host_us() - t0; rd_kb += m; if (lt) { nlate++; blate += e->size >> 10; if (getenv("POP_RD_POISON")) memset(G + d + m, 0xdb, e->size - m); } if (++rd_n == 100 || rd_n == 350 || rd_n % 1000 == 0) fprintf(stderr, "[resdll] %u reads, %u KB, %u ms; %u pictures (%u KB) left to be read later\n", rd_n, (unsigned)(rd_kb >> 10), (unsigned)(rd_us / 1000), nlate, blate);
     if (!ok) { fprintf(stderr, "[resdll] %s: cannot read %u bytes\n", n, e->size); return 0; }
     M32(h) = d - pop_base; M32(h + 4) = e->size; e->entry = h; e->data = d; e->part = (u32)lt; if (is_pic(e)) held += e->size; }
   return e->entry; }

@@ -19,6 +19,17 @@ I did it this way because I have a full-time job. I don't have the time to rever
 just want to play them on the go. If you would rather not use or support AI-assisted software, that is a fair position. Please
 don't download it, and no hard feelings.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![The launcher](docs/screenshots/launcher.png) | ![The Amazing Adventures page](docs/screenshots/series.png) |
+| The launcher: choose a series | Then a game |
+| ![Word search](docs/screenshots/word_search.png) | ![Menu over a jigsaw](docs/screenshots/menu.png) |
+| Rosecliff Island: marking letters by touch, with the zoom window at the right | The menu over a jigsaw, with the selection border |
+
+Taken in the Vita3K emulator, at the Vita's own 960x544. The games' art belongs to its owners.
+
 ## About this account
 
 The account hosting this repository is a throwaway account, created only for these releases.
@@ -133,6 +144,7 @@ You can give more than one folder, for example one per disc: `./build.sh "/disc1
 
 - **Time and space:** each game takes several minutes to compile. The work folder needs about 1 GB for the tools and up to
   about 100 MB for each game.
+- After an update of the port, all games are compiled again. The data folders and the tools are kept.
 - If a step fails, the script shows the end of its log. Fix the cause and run the same command again; finished steps are not
   repeated. To build one game again from the start, delete `work/logs/program_<short name>.done`.
 - The folders in `release/popcap/` are your copies of the games. Never share them.
@@ -166,7 +178,8 @@ that the Vita loads them faster. Every file is compared with the original afterw
 - `pop86/hooks/`: which parts of each game's program the native functions replace.
 - `pop86/side.h`, `zoom.h`: the panel at the right with the zoom window.
 - `pop86/launcher/`: the launcher.
-- `tools/`: unlocking the games' programs, unpacking their data files, the trophy packs, and the launcher's pictures and sounds.
+- `tools/`: unlocking the games' programs, unpacking their data files, listing the sizes of their pictures (so that the port can
+  load them in the background), the trophy packs, and the launcher's pictures and sounds.
 
 ## Installing on the Vita
 
@@ -176,7 +189,8 @@ that the Vita loads them faster. Every file is compared with the original afterw
    folder `launcher` has the menu music for the launcher; it is optional.
 3. Start the collection. A game whose folder is missing shows "Not Installed".
 
-To update, install the new VPK over the old one. Your saves and the data folders stay.
+To update, install the new VPK over the old one. Your saves and the data folders stay, and you don't have to make the data
+folders again. If you build the VPK yourself, run `git pull` and the same build command again.
 
 Optional: the launcher can play a short video of a game when you rest on it. None are included. If you want them, put your own
 recording at `ux0:data/popcap/launcher/<short name>.mp4` (H.264, 368x272, 30 frames per second, AAC sound).
@@ -199,18 +213,37 @@ When you leave a game with its EXIT button, you come back to the launcher.
 
 ### In the games
 
+In a hidden-object scene:
+
 | Action | Vita |
 |---|---|
-| Move the pointer in a hidden-object scene | Left stick |
-| Pick up the object under the pointer | Cross |
-| Choose a button or a puzzle piece | D-pad |
-| Press it | Cross |
-| Hint | Triangle |
-| Turn a puzzle piece | Square |
-| Type a name | Square (opens the Vita's keyboard) |
-| Menu, back | Circle |
+| Move the pointer | Left stick |
+| Move it slowly, for small objects | Right stick, or hold L |
+| Pick up the object under the pointer | Cross or R |
+| Hint | Triangle or SELECT |
 
-The panel at the right shows what the buttons do at that moment. Touch works everywhere: tap an object, a button or a piece.
+In menus and puzzles:
+
+| Action | Vita |
+|---|---|
+| Choose a button, a tile or a letter | D-pad |
+| Press it | Cross |
+| Choose the next jigsaw piece | D-pad, or L / R |
+| Pick up a piece, put it down | Cross |
+| Turn a jigsaw piece in your hand, or a tile | L = to the left, R = to the right |
+| Mark a word in a word search | Hold Cross and move with the D-pad |
+| Next place on the map | L / R |
+| Type a name | Square (opens the Vita's keyboard) |
+
+Everywhere: START opens the menu or pauses, Circle goes back. The panel at the right shows what the buttons do at that moment.
+
+By touch:
+
+- **Scenes:** tap an object. Or slide your finger over the picture: the zoom window shows what is under it. Hold still for a
+  moment and let go to pick it up.
+- **Puzzles:** drag a jigsaw piece to its place and let go, drag from one tile to another to swap them, and draw over the
+  letters of a word.
+- Tapping works everywhere: buttons, tiles and pieces.
 
 The games are 4:3, so their picture is at the left of the screen. The rest shows a zoom window with the place around your
 pointer, for the small objects, and the button prompts, both in the game's own art. The controller never marks a hidden object
@@ -218,22 +251,22 @@ for you.
 
 ### Speed
 
-The games run at a consistent 30 frames per second, the same as the PC versions. The port sets the CPU to 444 MHz in the games
-and 333 MHz in the launcher (444 MHz while it loads); the GPU and the memory stay at their normal speeds.
+The games run at 30 frames per second, the same as the PC versions. Moving to a new scene still causes a pause, about half a
+second in Around the World, and a busy moment in a puzzle can cause a short dip. The port sets the CPU to 444 MHz in
+the games and 333 MHz in the launcher (444 MHz while it loads); the GPU and the memory stay at their normal speeds.
 
 ## Status
 
-This is the first version. All 17 games start from the launcher in the Vita3K emulator, and their modes were run through on a
-PC. On a real Vita, a part of the games has been played so far, among them The Curious Case of Counterfeit Cove, The Vegas
-Heist, The Lost Tomb, Riddle of the Two Knights and Rosecliff Island. They run at a consistent 30 frames per second in play; a
-menu that opens over a busy scene can cause a short dip. The first trophies unlocked in Counterfeit Cove and The Vegas Heist.
+Version 1.1.0. All 17 games were run on a PC, with nearly every kind of puzzle in them. On a real Vita, a part of the games has been played so far, among them The Curious Case of Counterfeit Cove, The Vegas Heist, The Lost
+Tomb, Around the World, Riddle of the Two Knights and Rosecliff Island. The changes in each version are in the
+[changelog](CHANGELOG.md).
 
 Known issues:
 
 - Not every game has been tested on a real Vita yet. Please report how yours run.
 - No game has been played from beginning to end yet, and not every ending has been seen.
 - Most trophies have not been earned in a real playthrough yet. If one does not unlock when it should, please report it.
-- Loading a game takes about 15 seconds.
+- Loading a game takes about 15 seconds, and moving to a new scene about half a second.
 
 ## Saves
 

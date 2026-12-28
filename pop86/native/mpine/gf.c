@@ -66,6 +66,7 @@ static inline void q_wr_(surf *s, const char *why) { if (s->inq) q_flush_(why); 
 // ~5 s of the Vita's 15 s start (389 files, 20 MB). LoadTexture only needs the size at the front, so only that is unpacked there; the
 // packed file is kept and unpacked by the threads that decode ahead (or by the first use).
 #include <lzma.h>
+#include <zlib.h>
 // (the dictionary never needs to be bigger than the file). Returns the bytes written, up to n.
 u32 gf_lz_go(const u8 *props, u32 np, const u8 *src, u32 sn, u32 *used, u8 *out, u32 n, u32 full) { lzma_filter f[2] = { { LZMA_FILTER_LZMA1, 0 }, { LZMA_VLI_UNKNOWN, 0 } }; if (lzma_properties_decode(&f[0], 0, props, np) != LZMA_OK) return 0;
   lzma_options_lzma *o = f[0].options; if (o->dict_size > full) o->dict_size = full < 4096 ? 4096 : full; lzma_stream z = LZMA_STREAM_INIT; if (lzma_raw_decoder(&z, f) != LZMA_OK) { free(o); return 0; }
@@ -74,7 +75,13 @@ enum { LZ_FRONT = 4096 }; static int lz_want; static struct { u8 *c; const u8 *f
 // from the game's own LzmaUncompress call (winw.c): 1 = kept for later, only the front written
 // The same for files stored plainly in the pack (native/mpine/packrd.c, weak: only there): LZ_FRONT bytes now, the rest when it is unpacked
 int pack_read(int who, u32 off, u8 *d, u32 n) __attribute__((weak)); static struct { u32 off, n; } rd_got; static u32 rd_n; static pthread_t main_t;
-int gf_rd_defer(u32 off, u32 n) { static int on = -1; if (on < 0) on = pack_read && !getenv("POP_GF_NORD"); if (!on || !lz_want || lz_got.c || rd_got.n || n < 8 * LZ_FRONT) return 0; rd_got.off = off; rd_got.n = n; return 1; }
+// Pictures whose size is known (out_<game>/pop_zsizes.c, made by tools/picsizes.py): nothing is read when the game opens them, not even their
+// front. On the Vita an open cost 1.2 ms for its 4 KB: 1.7 s at a start, 110 ms at each new scene; the old .z packs read and unpacked every file there.
+extern const unsigned game_sizes_n __attribute__((weak)), game_sizes[][3] __attribute__((weak)); static u32 rd_info, rd_full; // (rd_info: of the picture in rd_got, w | h << 13 | alpha << 26 | jpeg << 27; rd_full: it is zlib-packed, its size)
+static u32 sz_find(u32 off, u32 n) { static int on = -1; if (on < 0) on = &game_sizes_n && !getenv("POP_GF_NOSIZES"); if (!on) return 0; u32 a = 0, b = game_sizes_n; while (a < b) { const u32 m = (a + b) / 2; if (game_sizes[m][0] < off) a = m + 1; else b = m; } return a < game_sizes_n && game_sizes[a][0] == off && game_sizes[a][1] == n ? game_sizes[a][2] : 0; }
+// 0: read it all now, 1: LZ_FRONT bytes, 2: nothing
+int gf_rd_defer(u32 off, u32 n) { static int on = -1; if (on < 0) on = pack_read && !getenv("POP_GF_NORD"); if (!on || !lz_want || lz_got.c || rd_got.n) return 0; rd_info = sz_find(off, n); rd_full = 0; if (!rd_info && n < 8 * LZ_FRONT) return 0; rd_got.off = off; rd_got.n = n; return rd_info ? 2 : 1; }
+int gf_z_defer(u32 off, u32 n, u32 full) { if (!pack_read || !lz_want || lz_got.c || rd_got.n || !(rd_info = sz_find(off, n))) return 0; rd_got.off = off; rd_got.n = n; rd_full = full; return 1; } // (a zlib-packed one, native/eri/packrd_old.c)
 int gf_lz_defer(u8 *dst, u32 full, const u8 *src, u32 n, const u8 *props, u32 np) { if (!lz_want || lz_got.c || np != 5 || full < 4 * LZ_FRONT || gf_lz_go(props, np, src, n, 0, dst, LZ_FRONT, full) != LZ_FRONT) return 0;
   u8 *c = malloc(n); if (!c) return 0; memcpy(c, src, n); lz_got.c = c; lz_got.n = n; lz_got.full = full; lz_got.front = dst; memcpy(lz_got.p, props, 5); return 1; }
 static u32 lz_n, rd_us[5], ld_us[2]; /* reading a picture file: open, read, close, copy, buffers; making its texture, handing it to the unpack threads */
@@ -114,7 +121,8 @@ static void s_free(int k) { surf *s = &SF[k]; if (s->inq == 1 && s->hp && !s->gb
 static void s_pull(int k) { SF[k].alpha = M8(SF[k].T + 0x34); }
 
 // the pixels of a surface, wherever they are now (decoded or allocated on first use)
-static inline u8 *P_(surf *s, const char *why) { if (s->inq == 2) q_flush_(why); s->seen = frame_no; if (s->gb || s->locked) return G + s->gp; return s->hp ? s->hp : decode(s); }
+static void ahead(surf *s, u32 was);
+static inline u8 *P_(surf *s, const char *why) { if (s->inq == 2) q_flush_(why); const u32 was = s->seen; s->seen = frame_no; if (s->gb || s->locked) return G + s->gp; if (s->hp) return s->hp; if (s->src && !s->pre) ahead(s, was); return decode(s); }
 // pixel access: any format to 8-bit r g b a and back
 static inline u32 px_get(surf *s, int x, int y) { const u8 *p = P(s) + (size_t)y * (size_t)s->pitch;
   switch (s->bpp) { case 32: return *(const u32 *)(const void *)(p + 4 * x); case 24: p += 3 * x; return p[0] | p[1] << 8 | (u32)p[2] << 16; case 16: return *(const u16 *)(const void *)(p + 2 * x); default: return p[x]; } }
@@ -169,6 +177,8 @@ static void blit_any(surf *s, int sx, int sy, int w, int h, surf *d, int dx, int
     if (a == 255 || !(s->flags & SRCALPHA)) { if (!d->m[3]) q[3] = 255; else if (!s->m[3]) q[3] = 255; px_put(d, dx + x, dy + y, map(d, q)); continue; }
     if (!a) continue; int o[4]; unmap(d, px_get(d, dx + x, dy + y), o);
     for (int i = 0; i < 3; i++) o[i] += ((q[i] - o[i]) * a) >> 8; px_put(d, dx + x, dy + y, map(d, o)); } }
+static u32 pn_n, pn_kb, pn_us; // (pictures copied into the game's memory, for the slow picture line)
+static u32 clip_n, clip_max; static u64 clip_all; // (drawing areas set: one per object and changed area, region.c)
 static u64 st_inv, st_invpx, st_fast, st_slow, st_scaled, st_slowpx, st_scaledpx; // (drawing counts, logged every 600 pictures: present)
 // POP_GF_TRACE=<picture number>[,<count>]: every draw, target change and lock of those pictures, for planning the GPU drawing
 static int trace_on(void) { static long a = -2, n = 3; if (a == -2) { const char *e = getenv("POP_GF_TRACE"); a = e ? strtol(e, (char **)&e, 10) : -1; if (e && *e == ',') n = atol(e + 1); } return a >= 0 && (long)frame_no >= a && (long)frame_no < a + n; }
@@ -308,6 +318,7 @@ static u8 *read_all_(cpu_t *c, u32 name, size_t *n) { static u8 *b; static size_
   if (!b) b = malloc(cap = 1 << 20); if (!buf) buf = galloc(65536); if (!b) die(c, "no host memory to read a file (host heap %.1f MB)", heap_mb()); RT(4);
   u32 h = guest(c, rw_open, 2, name, wide_rb); RT(0); if (!h) return 0; size_t len = 0;
   if (lz_got.c) { u8 *e = malloc(LZ_FRONT); if (e) memcpy(e, lz_got.front, LZ_FRONT); guest(c, rw_close, 1, h); *n = lz_got.full; if (!e) die(c, "no host memory to read a file (host heap %.1f MB)", heap_mb()); RT(2); return e; }
+  if (rd_got.n && rd_info) { guest(c, rw_close, 1, h); u8 *e = malloc(rd_got.n); if (!e) die(c, "no host memory to read a file (host heap %.1f MB)", heap_mb()); *n = rd_got.n; RT(2); return e; }
   if (rd_got.n) { const u32 r = guest(c, rw_read, 4, buf, 1, LZ_FRONT, h); guest(c, rw_close, 1, h); u8 *e = malloc(rd_got.n); if (!e || r != LZ_FRONT) die(c, "no host memory to read a file (host heap %.1f MB)", heap_mb()); memcpy(e, G + buf, LZ_FRONT); *n = rd_got.n; RT(2); return e; }
   for (;;) { u32 r = guest(c, rw_read, 4, buf, 1, 65536, h); if ((s32)r <= 0) break; if (len + r > cap) { size_t cap2 = (len + r) * 2; u8 *b2 = realloc(b, cap2); if (!b2) die(c, "no host memory to read a file (host heap %.1f MB)", heap_mb()); b = b2; cap = cap2; } memcpy(b + len, G + buf, r); len += r; if (r < 65536) break; }
   RT(1); guest(c, rw_close, 1, h); RT(2); *n = len; u8 *e = malloc(len ? len : 1); if (!e) die(c, "no host memory for a %u byte file (host heap %.1f MB)", (unsigned)len, heap_mb()); memcpy(e, b, len); RT(3);
@@ -373,8 +384,9 @@ static u8 *occ_make(const surf *s, const u8 *px) { if (s->bpp != 32 || s->m[3] !
 // POP_GF_SUM=1: a line for every picture file that gets unpacked (size, length, sum of its bytes): the same set with and without POP_GF_NORD
 static void src_sum(const surf *s) { static int on = -1; if (on < 0) on = getenv("POP_GF_SUM") != 0; if (!on) return; u32 a = 2166136261u; for (u32 i = 0; i < s->srcn; i++) a = (a ^ s->src[i]) * 16777619u; fprintf(stderr, "[sum] %dx%d %u %08x\n", s->w, s->h, s->srcn, a); }
 static int unpack(surf *s, u8 *out) { int w, h, ch; if (s->rdo) { if (!pack_read(!pthread_equal(pthread_self(), main_t), s->rdo - 1, s->src, s->srcn)) return 0; s->rdo = 0; }
-  if (s->full) { u8 *f = malloc(s->full), *c = s->src; if (!f) return 0; if (gf_lz_go(s->lzp, 5, c, s->srcn, 0, f, s->full, s->full) != s->full) { free(f); return 0; }
+  if (s->full) { u8 *f = malloc(s->full), *c = s->src; if (!f) return 0; uLongf zn = s->full; if (s->lzp[0] == 0xff ? uncompress(f, &zn, c, s->srcn) != Z_OK || zn != s->full : gf_lz_go(s->lzp, 5, c, s->srcn, 0, f, s->full, s->full) != s->full) { free(f); return 0; } // (0xff: no LZMA setting, zlib)
     __sync_fetch_and_add(&src_bytes, (u64)s->full - s->srcn); s->src = f; s->srcn = s->full; s->full = 0; free(c); } // (one thread at a time has the picture: pre 2, or the game's own thread)
+  if (s->late == 2) { ch = 3; if (!(s->kind == 1 ? png_go(s->src, s->srcn, &w, &h, &ch, 0, 0) : jpg_go(s->src, s->srcn, &w, &h, 0, 0)) || w != s->w || h != s->h || (!bgra() && (ch == 4) != (s->bpp == 32))) { static int k; if (k++ < 20) LOG("STOP: a picture is not as listed: %dx%d, %d channels; listed %dx%d\n", w, h, ch, s->w, s->h); return 0; } s->late = 1; }
   src_sum(s); return s->kind == 1 ? png_go(s->src, s->srcn, &w, &h, &ch, out, s->pitch) : s->kind == 2 ? jpg_go(s->src, s->srcn, &w, &h, out, s->pitch) : 0; }
 // Pictures are unpacked ahead on cores 1 and 2 (12-24: opening a level unpacked 92 pictures in one go, 450 ms; the first menu 400 ms): each
 // loaded file is noted, two threads work through the list, and decode() takes the finished pixels. At most PRE_MAX bytes wait like that;
@@ -404,8 +416,12 @@ static void pre_drop(surf *s) { if (!s->src) return; pthread_mutex_lock(&pre_mx)
   for (u32 i = pre_h; i != pre_t; i++) if (pre_q[i % PRE_Q] == s) pre_q[i % PRE_Q] = 0; for (u32 i = pre_rh; i != pre_rt; i++) if (pre_r[i % PRE_Q] == s) pre_r[i % PRE_Q] = 0; pthread_mutex_unlock(&pre_mx); }
 static u64 pre_bytes_(void) { return pre_bytes; }
 static void pre_all_out(void) { pthread_mutex_lock(&pre_mx); while (pre_rh != pre_rt) { surf *o = pre_r[pre_rh++ % PRE_Q]; if (o && o->pre == 3) pre_out(o); } pthread_mutex_unlock(&pre_mx); }
+// A screen comes back whose pictures were given up meanwhile (aa2: 43 pictures one after another, 246 ms on the game's core): at the first one
+// that is missing, every other missing picture last drawn together with it (or, never drawn yet, loaded near it) goes to the two threads as well.
+static u32 ah_n; static void ahead(surf *s, u32 was) { static u32 fr, w0; static int off = -1; if (off < 0) off = getenv("POP_GF_NOAHEAD") != 0; if (off || (fr == frame_no && w0 == was)) return; fr = frame_no; w0 = was; const int k = (int)(s - SF);
+  for (int i = 1; i < nsf; i++) { surf *t = &SF[i]; if (t == s || !t->used || t->hp || t->gb || t->locked || !t->src || t->pre) continue; if (was ? t->seen + 3 >= was && t->seen <= was + 3 && t->seen : !t->seen && i > k - 48 && i < k + 48) { pre_add(t); ah_n++; } } }
 static u8 *decode(surf *s) { const u64 td_ = host_us(); const u64 n = (u64)s->pitch * (u64)s->h; u8 *oc = 0, *b = pre_take(s, &oc); int ok = 1;
-  if (b) { make_room(n); s->hp = b; tex_bytes += n; if (!s->dirty) s->occ = oc; else free(oc); return b; }
+  if (b) { make_room(n); s->hp = b; tex_bytes += n; if (!s->dirty) s->occ = oc; else free(oc); tm_us[0] += host_us() - td_; return b; }
   s->hp = px_alloc(n); tex_bytes += n; ok = s->src ? unpack(s, s->hp) : 0;
   if (!ok) memset(s->hp, 0, n); else if (!s->dirty) s->occ = occ_make(s, s->hp); if (s->src && !ok) LOG("decode failed (%dx%d)\n", s->w, s->h); tm_us[0] += host_us() - td_; tm_n[0]++; tm_px[0] += (u64)s->w * (u64)s->h; return s->hp; }
 
@@ -544,11 +560,11 @@ static void f_set_active(cpu_t *c) { disp = ARG(0); CRET(0); }
 static void f_get_active(cpu_t *c) { CRET(disp); }
 static void present(void) {
   { static u64 last; static int nl; u64 now = host_us(), all = last ? now - last : 0, busy = all > tm_us[4] ? all - tm_us[4] : 0; last = now; // (over 40 ms of work: the game cannot keep its 30 pictures a second)
-    if (busy > 40000 && nl < 600) { nl++; const u64 kn = tm_us[0] + tm_us[1] + tm_us[2] + tm_us[3];
-      LOG("slow picture %u: %u ms: decoding %u (%.1f Mpx, %u ms), scaling %u (%.2f Mpx, %u ms), drawing %u (%.1f Mpx, %.1f hidden, %u paintings, %u ms), image files %u (%u KB, %u ms), rest %u ms\n", frame_no, (unsigned)(busy / 1000), (unsigned)tm_n[0], tm_px[0] / 1e6, (unsigned)(tm_us[0] / 1000), (unsigned)tm_n[1], tm_px[1] / 1e6, (unsigned)(tm_us[1] / 1000), (unsigned)tm_n[2], tm_px[2] / 1e6, cull_px / 1e6, fl_n, (unsigned)(tm_us[2] / 1000), (unsigned)tm_n[3], (unsigned)(tm_px[3] >> 10), (unsigned)(tm_us[3] / 1000), busy > kn ? (unsigned)((busy - kn) / 1000) : 0);
+    static u32 lim; if (!lim) { const char *e = getenv("POP_SLOWMS"); lim = e ? (u32)atoi(e) * 1000 : 40000; } if (busy > lim && nl < 600) { nl++; const u64 kn = tm_us[0] + tm_us[1] + tm_us[2] + tm_us[3];
+      LOG("slow picture %u: %u ms: areas %u, sent ahead %u, pinned %u (%u KB, %u ms), decoding %u (%.1f Mpx, %u ms), scaling %u (%.2f Mpx, %u ms), drawing %u (%.1f Mpx, %.1f hidden, %u paintings, %u ms), image files %u (%u KB, %u ms), rest %u ms\n", frame_no, (unsigned)(busy / 1000), clip_n, ah_n, pn_n, pn_kb, pn_us / 1000, (unsigned)tm_n[0], tm_px[0] / 1e6, (unsigned)(tm_us[0] / 1000), (unsigned)tm_n[1], tm_px[1] / 1e6, (unsigned)(tm_us[1] / 1000), (unsigned)tm_n[2], tm_px[2] / 1e6, cull_px / 1e6, fl_n, (unsigned)(tm_us[2] / 1000), (unsigned)tm_n[3], (unsigned)(tm_px[3] >> 10), (unsigned)(tm_us[3] / 1000), busy > kn ? (unsigned)((busy - kn) / 1000) : 0);
       if (tm_n[3]) LOG("  files: open %u ms, read %u, close %u, copy %u, buffers %u; textures made %u ms, queued %u ms; %u files to be unpacked later, %u to be read later\n", rd_us[0] / 1000, rd_us[1] / 1000, rd_us[2] / 1000, rd_us[3] / 1000, rd_us[4] / 1000, ld_us[0] / 1000, ld_us[1] / 1000, lz_n, rd_n); }
-    cull_px = 0; fl_n = 0; memset(tm_us, 0, sizeof tm_us); memset(tm_n, 0, sizeof tm_n); memset(tm_px, 0, sizeof tm_px); memset(rd_us, 0, sizeof rd_us); memset(ld_us, 0, sizeof ld_us); }
-  { static u32 np; static u64 np_t; if (++np % 600 == 0) { const u64 nt_ = host_us(); LOG("last 600 pictures: %u ticks in %u ms\n", st_tick, (unsigned)((nt_ - np_t) / 1000)); st_tick = 0; np_t = nt_; LOG("pictures ready when needed %u, waited for %u, unpacked late %u; %.1f MB ready\n", pre_hit, pre_wait, pre_miss, pre_bytes / 1048576.0); LOG("drawing, last 600 pictures: %llu fast blits, %llu slow (%.1f Mpx), %llu scaled (%.1f Mpx scaled)\n", (unsigned long long)st_fast, (unsigned long long)st_slow, st_slowpx / 1e6, (unsigned long long)st_scaled, st_scaledpx / 1e6); st_fast = st_slow = st_scaled = st_slowpx = st_scaledpx = 0; } }
+    clip_all += clip_n; if (clip_n > clip_max) clip_max = clip_n; clip_n = 0; ah_n = 0; pn_n = pn_kb = pn_us = 0; cull_px = 0; fl_n = 0; memset(tm_us, 0, sizeof tm_us); memset(tm_n, 0, sizeof tm_n); memset(tm_px, 0, sizeof tm_px); memset(rd_us, 0, sizeof rd_us); memset(ld_us, 0, sizeof ld_us); }
+  { static u32 np; static u64 np_t; if (++np % 600 == 0) { const u64 nt_ = host_us(); LOG("last 600 pictures: %u ticks in %u ms; areas set %llu, most in one %u\n", st_tick, (unsigned)((nt_ - np_t) / 1000), (unsigned long long)clip_all, clip_max); clip_all = 0; clip_max = 0; st_tick = 0; np_t = nt_; LOG("pictures ready when needed %u, waited for %u, unpacked late %u; %.1f MB ready\n", pre_hit, pre_wait, pre_miss, pre_bytes / 1048576.0); LOG("drawing, last 600 pictures: %llu fast blits, %llu slow (%.1f Mpx), %llu scaled (%.1f Mpx scaled)\n", (unsigned long long)st_fast, (unsigned long long)st_slow, st_slowpx / 1e6, (unsigned long long)st_scaled, st_scaledpx / 1e6); st_fast = st_slow = st_scaled = st_slowpx = st_scaledpx = 0; } }
   if (!disp) return; int k = sidx(M32(disp + 0x10)); if (!k) return; surf *s = &SF[k]; host_frame(P(s), (u32)s->w, (u32)s->h, (u32)s->pitch, (u32)s->bpp); }
 static void f_update_rect(cpu_t *c) { present(); CRET(0); }
 static void f_flip(cpu_t *c) { if (trace_on()) fprintf(stderr, "[tr] %u flip\n", frame_no); present(); frame_no++; CRET(0); }
@@ -559,7 +575,7 @@ static void f_set_target(cpu_t *c) { u32 o = target; target = ARG(0); CRET(o); }
 static void f_get_target(cpu_t *c) { CRET(target); }
 static void f_clear_color(cpu_t *c) { clear_col = ARG(0); CRET(0); }
 static void f_clear(cpu_t *c) { int k = tgt(); if (k) fill(k, SF[k].cx, SF[k].cy, SF[k].cw, SF[k].ch, clear_col); CRET(0); }
-static void f_set_clip(cpu_t *c) { int x = (int)ARG(0), y = (int)ARG(1), w = (int)ARG(2), h = (int)ARG(3), k = tgt(); if (!k) CRET(0);
+static void f_set_clip(cpu_t *c) { clip_n++; int x = (int)ARG(0), y = (int)ARG(1), w = (int)ARG(2), h = (int)ARG(3), k = tgt(); if (!k) CRET(0);
   if (x < 0) { w += x; x = 0; } if (y < 0) { h += y; y = 0; } clipf[0] = (float)x; clipf[1] = (float)y; clipf[2] = (float)w; clipf[3] = (float)h;
   surf *s = &SF[k]; if (w + x > s->w) w = s->w; if (y + h > s->h) h = s->h;   // (gf.dll's own clamp, kept as it is)
   int x1 = x + w, y1 = y + h; if (x1 > s->w) x1 = s->w; if (y1 > s->h) y1 = s->h; s->cx = x; s->cy = y; s->cw = x1 > x ? x1 - x : 0; s->ch = y1 > y ? y1 - y : 0;
@@ -708,12 +724,13 @@ static void lz_check(int w, int h, int ch, int kind) { static int on = -1; if (o
   int w2 = 0, h2 = 0, c2 = 3; const int ok = got == L && gf_lz_go(lz_got.p, 5, lz_got.c, lz_got.n, 0, b, L, L) == L && !memcmp(a, b, L) && (kind == 1 ? png_go(a, L, &w2, &h2, &c2, 0, 0) : jpg_go(a, L, &w2, &h2, 0, 0)) && w2 == w && h2 == h && c2 == ch; n++; if (!ok) { bad++; LOG("LZCHECK: file %u differs\n", n); }
   if (n % 25 == 0) LOG("LZCHECK: %u files compared, %u differ; largest dictionary %u KB\n", n, bad, dmax >> 10); free(a); free(b); }
 static void src_check(u32 T);
-static void f_load_tex(cpu_t *c) { { static int k; if (++k == 4) { side_build(c); cursor_art(c); if (game_skin_build) game_skin_build(c); } } /* (the first three: the publishers' logos) */ size_t n = 0; static int lz_on = -1; if (lz_on < 0) lz_on = !getenv("POP_GF_NOLZ"); main_t = pthread_self(); rd_got.n = 0; lz_want = lz_on; u8 *b = read_all(c, ARG(0), &n); lz_want = 0; u32 T = 0; int w = 0, h = 0, ch = 0, kind = 0;
+static void f_load_tex(cpu_t *c) { { static int k; if (++k == 4) { side_build(c); cursor_art(c); if (game_skin_build) game_skin_build(c); } } /* (the first three: the publishers' logos) */ size_t n = 0; static int lz_on = -1; if (lz_on < 0) lz_on = !getenv("POP_GF_NOLZ"); main_t = pthread_self(); rd_got.n = 0; rd_info = 0; rd_full = 0; lz_want = lz_on; u8 *b = read_all(c, ARG(0), &n); lz_want = 0; u32 T = 0; int w = 0, h = 0, ch = 0, kind = 0;
+  if (b && rd_got.n && rd_info) { w = (int)(rd_info & 8191); h = (int)(rd_info >> 13 & 8191); ch = rd_info >> 26 & 1 ? 4 : 3; kind = rd_info >> 27 & 1 ? 2 : 1; }
   for (int pass = 0; pass < 2 && !kind; pass++) { if (pass) { if (rd_got.n) { const u32 m = rd_got.n; rd_got.n = 0; if (!b || !pack_read(0, rd_got.off, b, m)) break; goto again; } if (!lz_got.c) break; free(b); b = malloc(n); if (!b || gf_lz_go(lz_got.p, 5, lz_got.c, lz_got.n, 0, b, (u32)n, (u32)n) != n) { free(b); b = 0; } free(lz_got.c); lz_got.c = 0; if (!b) break; } // (the front did not say enough: all of it now)
     again:; const size_t hn = lz_got.c || rd_got.n ? LZ_FRONT : n;
   if (b && hn > 8) { if (!memcmp(b, "\x89PNG", 4) && png_go(b, hn, &w, &h, &ch, 0, 0)) kind = 1; else if (b[0] == 0xff && b[1] == 0xd8 && jpg_go(b, hn, &w, &h, 0, 0)) { kind = 2; ch = 3; } } }
   u64 lt = host_us(); if (kind) { T = bgra() ? s_new(w, h, 32, 0xff0000, 0xff00, 0xff, ch == 4 ? 0xff000000u : 0, 0, 0) : ch == 4 ? s_new(w, h, 32, 0xff, 0xff00, 0xff0000, 0xff000000u, 0, 0) : s_new(w, h, 24, 0xff, 0xff00, 0xff0000, 0, 0, 0);
-    surf *s = &SF[sidx(T)]; const int lz = lz_got.c != 0; if (lz) { lz_check(w, h, ch, kind); free(b); s->src = lz_got.c; s->srcn = lz_got.n; s->full = lz_got.full; memcpy(s->lzp, lz_got.p, 5); s->late = 1; lz_got.c = 0; lz_n++; } else { s->src = b; s->srcn = (u32)n; if (rd_got.n) { s->rdo = rd_got.off + 1; s->late = 1; rd_got.n = 0; rd_n++; } } s->kind = (u8)kind; __sync_fetch_and_add(&src_bytes, (u64)s->srcn); b = 0; u64 l1 = host_us(); ld_us[0] += (u32)(l1 - lt); pre_add(s); ld_us[1] += (u32)(host_us() - l1); }
+    surf *s = &SF[sidx(T)]; const int lz = lz_got.c != 0; if (lz) { lz_check(w, h, ch, kind); free(b); s->src = lz_got.c; s->srcn = lz_got.n; s->full = lz_got.full; memcpy(s->lzp, lz_got.p, 5); s->late = 1; lz_got.c = 0; lz_n++; } else { s->src = b; s->srcn = (u32)n; if (rd_got.n) { s->rdo = rd_got.off + 1; s->late = 1; if (rd_info) s->late = 2; if (rd_full) { s->full = rd_full; s->lzp[0] = 0xff; } rd_got.n = 0; rd_n++; } } s->kind = (u8)kind; __sync_fetch_and_add(&src_bytes, (u64)s->srcn); b = 0; u64 l1 = host_us(); ld_us[0] += (u32)(l1 - lt); pre_add(s); ld_us[1] += (u32)(host_us() - l1); }
   char nm[260]; u32 i = 0; for (; i < 259 && M16(ARG(0) + 2 * i); i++) nm[i] = (char)M16(ARG(0) + 2 * i); nm[i] = 0;
   if (!T) LOG("LoadTexture %s: %s\n", nm, b ? "unknown format" : "not found");
   { static int nl; nl++; if (nl <= 3 || nl % 25 == 0) LOG("load %d: %s; %d surfaces, %.1f MB decoded, %.1f MB files; host heap %.1f MB\n", nl, nm, tex_n, tex_bytes / 1048576.0, src_bytes / 1048576.0, heap_mb()); }
@@ -773,9 +790,9 @@ static void gf_init(void) { if (gf_log < 0) gf_log = getenv("POP_GF_QUIET") ? 0 
     wide_rb = galloc(6); M16(wide_rb) = 'r'; M16(wide_rb + 2) = 'b'; M16(wide_rb + 4) = 0; } }
 // gf_pin(texture): its pixels into guest memory for good (texture +0x4c / surface +0x14 stay valid), for the older games' code that
 // reads +0x4c without LockTexture (font glyph scans, aa1's jigsaw crops; the hooks call it before those reads)
-void gf_pin(u32 T) { int k = sidx(T); if (!k) return; surf *s = &SF[k]; if (s->gb) return;
+void gf_pin(u32 T) { int k = sidx(T); if (!k) return; surf *s = &SF[k]; if (s->gb) return; const u64 t0_ = host_us(); pn_n++; pn_kb += (u32)(s->pitch * s->h) >> 10;
   if (!s->locked) { u8 *p = P(s); u32 n = (u32)(s->pitch * s->h); s->gp = galloc(n ? n : 1); memcpy(G + s->gp, p, n); }
-  q_wr(s); u8 *const o = s->occ; s->occ = 0; s_drop(s); s->occ = o; /* (still right: the pixels stay the same) */ s->gb = 1; s->pinned = 1; M32(s->T + 0x4c) = s->gp; M32(s->S + 0x14) = s->gp; }
+  q_wr(s); u8 *const o = s->occ; s->occ = 0; s_drop(s); s->occ = o; /* (still right: the pixels stay the same) */ s->gb = 1; s->pinned = 1; M32(s->T + 0x4c) = s->gp; M32(s->S + 0x14) = s->gp; pn_us += (u32)(host_us() - t0_); }
 // gf_src(texture): the bytes of the image file it was loaded from, without unpacking anything (the older games' letter tables are kept
 // by them). 0 when the pixels may no longer be the file's, or the file is still LZMA-packed. Plain files never move until the picture
 // is freed; packed ones (lzp set) are replaced once by whoever unpacks them, so wait for that thread. Game's thread only; the bytes

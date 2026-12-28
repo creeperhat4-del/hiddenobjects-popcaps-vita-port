@@ -16,7 +16,7 @@
 #ifndef TOUCH_H
 #define TOUCH_H
 int game_holding(void) __attribute__((weak)); int game_pick_at(int x, int y) __attribute__((weak));
-// game_touch_drag() = 1 (weak; Pizza Frenzy: in levels, the user 2026-12-23 "make it so that you need to drag and drop to combine /
+// game_touch_drag() = 1 (weak; Pizza Frenzy: in levels "make it so that you need to drag and drop to combine /
 // deliver, and if you missed it the pizza went back"): what is carried must be dragged. A let-go is a click there; if the game still
 // carries the same number of things after it (not stacked, not delivered) a right click puts them back. A let-go where the touch
 // began (a tap) puts them back at once. After a stack the stack stays at the let-go point: a touch starting near it drags it on; a
@@ -24,6 +24,11 @@ int game_holding(void) __attribute__((weak)); int game_pick_at(int x, int y) __a
 int game_touch_drag(void) __attribute__((weak));
 int game_drop_ok(int x, int y) __attribute__((weak)); // (drag mode: 1 = a let-go at (x, y) is a valid drop; else no click at all, it goes back at once:
 // a refused click in Pizza Frenzy leaves that customer as the "thing under the pointer", and the next right click makes them give up)
+// game_touch_carry() (weak; the hidden object games): how a let-go after a drag ends there. 0 = nothing more. 1 = click there (tiles that
+// swap by two clicks, dragged from one to another). 2 = something hangs on the pointer: some puzzles have put it down with the release, others want a
+// second click; the pointer moves a few pixels, and if the thing still follows (game_holding after game_touch_probe), the click goes out.
+int game_touch_carry(int sx, int sy, int x, int y) __attribute__((weak)); void game_touch_probe(void) __attribute__((weak));
+static int tc_prf, tc_prd; // (the frame the wiggle began, its direction)
 static int tc_vf, tc_vn, tc_vpend; // (drag mode: the frame to look at the result of a let-go's click, the count before it)
 static int tc_st, tc_frame, tc_mvf, tc_downf, tc_moved, tc_uppend, tc_click, tc_rel, tc_crel; // tc_st: 0 idle, 1 press waiting, 2 pressed, 3 carrying
 static int tc_cx = -1, tc_cy = -1, tc_sx, tc_sy, tc_fx, tc_fy, tc_qd, tc_qx, tc_qy, tc_pick, tc_pickrel, tc_pickmv;
@@ -51,15 +56,17 @@ static void tc_putback(void) { tc_pbtry = 0; tc_pbn = game_holding ? game_holdin
 static void tc_putback_(void) { int sx = tc_cx, sy = tc_cy; tc_pbrx = tc_cx; tc_pbry = tc_cy; if (game_safe_spot) game_safe_spot(tc_cx, tc_cy, &sx, &sy);
   if (sx != tc_cx || sy != tc_cy) { tc_mv(sx, sy, 0); tc_pbst = 1; tc_pbt = tc_frame; TCL("put back: to a safe spot"); return; }
   TCL("put back"); win_post(0x204, 2, tc_pos()); win_post(0x205, 0, tc_pos()); tc_pbf = tc_frame + 4; }
-static void tc_after_release(void) { tc_st = 0; if (!tc_holding()) return;
+static void tc_after_release(void) { tc_st = 0;
+  if (game_touch_carry) { const int k = tc_moved ? game_touch_carry(tc_sx, tc_sy, tc_cx, tc_cy) : 0; if (k == 1) tc_click = 1; else if (k == 2 && game_touch_probe) { game_touch_probe(); tc_prd = tc_cx > 200 ? -4 : 4; tc_mv(tc_cx + tc_prd, tc_cy, 0); tc_prf = tc_frame; } return; }
+  if (!tc_holding()) return;
   if (!tc_drag()) { if (tc_moved) tc_click = 1; return; }
   if (tc_moved && (!game_drop_ok || game_drop_ok(tc_cx, tc_cy))) { tc_click = 1; tc_vpend = 1; tc_vn = tc_count(); } else tc_putback(); }
 static void tch_down(int x, int y) {
-  if (tc_st || tc_click || tc_crel || tc_rel || tc_pbst) { tc_qd = 1; tc_qx = x; tc_qy = y; return; } // (a click still going out: this touch starts after it)
+  if (tc_st || tc_click || tc_crel || tc_rel || tc_pbst || tc_prf) { tc_qd = 1; tc_qx = x; tc_qy = y; return; } // (a click still going out: this touch starts after it)
   tc_sx = tc_fx = x; tc_sy = tc_fy = y; tc_moved = 0; tc_uppend = 0;
   tc_pick = game_pick_at ? game_pick_at(x, y) > 0 : 0;
   if (tc_holding() && !tc_pick && tc_drag() && (x - tc_cx) * (x - tc_cx) + (y - tc_cy) * (y - tc_cy) > 60 * 60) { tc_putback(); tc_qd = 1; tc_qx = x; tc_qy = y; return; } // (a stack left waiting, touched elsewhere: back home, then this touch)
-  if (tc_holding() && !tc_pick) { tc_st = 3; tc_mv(x, y, 0); } else { tc_st = 1; tc_mv(x, y, 0); tc_downf = tc_frame; } }
+  if (tc_holding() && !tc_pick && !game_touch_carry) { tc_st = 3; tc_mv(x, y, 0); } else { tc_st = 1; tc_mv(x, y, 0); tc_downf = tc_frame; } }
 static void tch_move(int x, int y) {
   if (tc_qd) { tc_qx = x; tc_qy = y; return; }
   tc_fx = x; tc_fy = y; if ((x - tc_sx) * (x - tc_sx) + (y - tc_sy) * (y - tc_sy) > 20 * 20) tc_moved = 1;
@@ -77,7 +84,11 @@ extern const char *pop_snd_name; // (a sound effect's name tags only the buffers
 void game_poll(void) __attribute__((weak)); // (native/<game>/: once a frame, e.g. trophies that watch the game's state)
 static void tch_frame(void) {
   tc_frame++; pop_snd_name = 0; if (game_poll) game_poll(); pad_frame();
-  if (tc_st == 1 && tc_frame - tc_downf >= 2) { { TCL("press"); win_post(0x201, 1, tc_pos()); } tc_st = 2;
+  if (tc_prf && (tc_holding() || tc_frame - tc_prf >= 5)) { const int still = tc_holding(); tc_prf = 0; tc_mv(tc_cx - tc_prd, tc_cy, 0); TCL(still ? "still carried: click" : "put down by the release"); if (still) tc_click = 1; }
+  // (hidden object games: that something hangs on the pointer shows only when the pointer moves, here by the touch itself)
+  if (tc_st == 1 && game_touch_carry && tc_frame - tc_downf >= 2 && tc_frame - tc_downf < 4 && !tc_holding() && tc_mvf >= tc_downf) ; // (wait: the piece follows a frame or two later)
+  else if (tc_st == 1 && game_touch_carry && tc_holding()) { tc_st = 3; TCL("carrying"); if (tc_fx != tc_cx || tc_fy != tc_cy) tc_mv(tc_fx, tc_fy, 0); if (tc_uppend) { tc_uppend = 0; tc_st = 0; tc_click = 1; } }
+  else if (tc_st == 1 && tc_frame - tc_downf >= 2) { { TCL("press"); win_post(0x201, 1, tc_pos()); } tc_st = 2;
     if (tc_pick && tc_moved) tc_pickrel = tc_frame + 1; // (already dragged off a pick-up button: release on it first)
     else { if (tc_fx != tc_cx || tc_fy != tc_cy) tc_mv(tc_fx, tc_fy, 1); if (tc_uppend) tc_rel = tc_frame + 1; } }
   if (tc_pickrel && tc_frame > tc_pickrel) { tc_pickrel = 0; tc_pick = 0; { TCL("release"); win_post(0x202, 0, tc_pos()); } tc_pickmv = tc_frame + 1; }
@@ -91,7 +102,7 @@ static void tch_frame(void) {
   if (tc_pbst == 3 && tc_frame - tc_pbt >= 6) { tc_pbst = 0; tc_putback_(); }
   if (tc_vf && tc_frame >= tc_vf) { tc_vf = 0; int n = tc_count(); if (n > 0 && n <= tc_vn && tc_drag()) tc_putback(); } // (missed: back home; more than before = stacked: keep it)
   if (tc_click && !tc_crel && tc_frame - tc_mvf >= 2) { tc_click = 0; { TCL("press"); win_post(0x201, 1, tc_pos()); } tc_crel = tc_frame + 1; }
-  if (tc_qd && !tc_st && !tc_click && !tc_crel && !tc_rel && !tc_pickrel && !tc_pickmv && !tc_pbst) { int up = tc_qd == 2; tc_qd = 0; tch_down(tc_qx, tc_qy); if (up) tch_up(); } }
+  if (tc_qd && !tc_st && !tc_click && !tc_crel && !tc_rel && !tc_pickrel && !tc_pickmv && !tc_pbst && !tc_prf) { int up = tc_qd == 2; tc_qd = 0; tch_down(tc_qx, tc_qy); if (up) tch_up(); } }
 // Controller helpers (game_targets: x, y, kind per target; Pizza Frenzy: 0 = order / free topping spot, 1 = kitchen / topping
 // button, 2 = spot for another topping, 3 = a menu or dialog button; absent / 0 = no targets):
 // nav_dir: the target in direction (dx, dy) from (x, y): within 60 degrees of it, nearest by distance + twice the sideways offset.

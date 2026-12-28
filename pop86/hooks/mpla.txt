@@ -18,3 +18,5 @@
 468214 468230 H_pack_rd_z
 4682d5 4682f7 H_pack_rd_eax
 47ff00 func H_word_dir
+# the lists of changed areas, joined instead of cut into slivers (native/eri/region.c)
+4e5c60 func H_region_add
